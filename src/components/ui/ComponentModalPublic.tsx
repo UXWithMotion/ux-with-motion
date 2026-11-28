@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo, useEffect, useLayoutEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { X, Check, Copy, Lock, Bookmark, Play, RotateCcw } from "lucide-react";
+import { X, Check, Copy, Lock, Bookmark, Play } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { getRegistryEntry } from "@/lib/registry/components";
 import { LivePreviewIframe } from "@/components/admin/preview/LivePreviewIframe";
@@ -14,6 +14,7 @@ import {
   ROUNDED_EDGE_DEFAULT,
   getRoundedEdgePercent,
 } from "@/components/customization/RoundedEdgePreviewWrapper";
+import { MonochromeSlider } from "@/components/customization/MonochromeSlider";
 
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
@@ -154,11 +155,6 @@ export function ComponentModalPublic({
     updateGlobalOverrides(component.id, next);
   };
 
-  const handleResetOverrides = () => {
-    setOverrides({});
-    updateGlobalOverrides(component.id, {});
-  };
-
   const isSaved = savedIds.includes(component.id);
   const registryEntry = getRegistryEntry(component.registry_id);
   const roundedEdge = getRoundedEdgePercent(overrides);
@@ -196,10 +192,6 @@ export function ComponentModalPublic({
 
     return { activeOverrides: cssActive, componentPropOverrides: propsActive };
   }, [schemaDefToUse, overrides]);
-
-  const hasCustomizations =
-    roundedEdge !== ROUNDED_EDGE_DEFAULT ||
-    Object.keys(overrides).some((k) => k !== ROUNDED_EDGE_KEY && overrides[k] !== undefined);
 
   const overrideStyleBlock = useMemo(() => {
     if (Object.keys(activeOverrides).length === 0) return "";
@@ -438,138 +430,122 @@ export function ComponentModalPublic({
         <h3 className="font-sans font-bold text-[18px] text-[#454545]">
           Customization
         </h3>
-        {hasCustomizations && (
-          <button
-            type="button"
-            onClick={handleResetOverrides}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#DEE1E4] bg-white hover:bg-[#F7F9FB] text-[12px] font-sans font-medium text-[#454545] transition-colors cursor-pointer"
-          >
-            <RotateCcw size={13} />
-            Reset
-          </button>
-        )}
       </div>
 
-      {/* Appearance Group */}
+      {/* Customization Controls Group */}
       <div className="flex flex-col gap-[12px] w-full">
-        <h4 className="font-sans font-semibold text-[13px] uppercase tracking-wider text-[#7D7F82]">
-          Appearance
-        </h4>
 
         {/* Universal Rounded Edge Customization (0% - 100%) */}
-        <div className="flex flex-col gap-[8px] w-full">
-          <div className="flex items-center justify-between">
-            <label
-              htmlFor={`rounded-edge-slider-${component.id}`}
-              className="font-sans font-medium text-[13px] text-[#454545]"
-            >
-              Rounded edge
-            </label>
-            <span className="font-sans text-[12px] text-[#7D7F82]">
-              {roundedEdge === 100 ? "Original (100%)" : `${roundedEdge}%`}
-            </span>
-          </div>
-          <div className="bg-[#F7F9FB] border border-[#D7DADC] rounded-[58px] px-[18px] py-[13px] w-full flex items-center gap-4 focus-within:border-[#1F2123] transition-colors">
-            <input
-              id={`rounded-edge-slider-${component.id}`}
-              type="range"
-              min={0}
-              max={100}
-              step={1}
-              value={roundedEdge}
-              onChange={(e) => handleOverrideChange(ROUNDED_EDGE_KEY, e.target.value)}
-              className="flex-1 accent-[#1F2123] cursor-pointer"
-            />
-            <span className="font-sans font-medium text-[14px] text-[#1F2123] w-[42px] text-right tabular-nums shrink-0">
-              {roundedEdge}%
-            </span>
-          </div>
-        </div>
+        <MonochromeSlider
+          id={`rounded-edge-slider-${component.id}`}
+          label="Rounded edge"
+          min={0}
+          max={100}
+          step={1}
+          value={roundedEdge}
+          onChange={(next) => handleOverrideChange(ROUNDED_EDGE_KEY, String(next))}
+        />
 
         {/* Component-Specific Schema Controls */}
         {customControls.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-[14px] w-full pt-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-[12px] w-full">
             {customControls.map((config) => {
               const key = config.variable;
               const rawVal =
                 overrides[key] !== undefined ? overrides[key] : (config.defaultValue ?? "");
               const typeLower = String(config.type || "").toLowerCase();
+              const controlLabel = config.label || key;
+              const rowClass =
+                "h-[46px] w-full rounded-[16px] bg-[#F4F4F5] px-4 flex items-center justify-between gap-3 transition-colors";
 
               return (
-                <div key={config.id || key} className="flex flex-col gap-[8px]">
-                  <span className="font-sans font-medium text-[13px] text-[#454545]">
-                    {config.label || key}
-                  </span>
-
+                <div key={config.id || key}>
                   {typeLower === "color picker" || typeLower === "color" ? (
-                    <div className="bg-[#F7F9FB] border border-[#D7DADC] rounded-[58px] px-[16px] py-[10px] w-full flex items-center gap-3 focus-within:border-[#1F2123] transition-colors">
-                      <div className="relative flex items-center shrink-0">
+                    <div className={`${rowClass} hover:bg-[#ECECEF]`}>
+                      <span className="font-sans font-medium text-[14px] text-[#3F4145] truncate">
+                        {controlLabel}
+                      </span>
+                      <div className="flex items-center gap-2.5 shrink-0">
                         <input
-                          type="color"
-                          value={String(rawVal).startsWith("#") ? String(rawVal) : "#1F2123"}
+                          type="text"
+                          value={String(rawVal)}
                           onChange={(e) => handleOverrideChange(key, e.target.value)}
-                          className="opacity-0 absolute inset-0 w-full h-full cursor-pointer z-10"
+                          aria-label={controlLabel}
+                          className="font-sans font-medium text-[14px] text-[#111827] text-right outline-none w-[74px] bg-transparent tabular-nums"
                         />
-                        <div
-                          className="w-[20px] h-[20px] rounded-full border border-[#D7DADC] pointer-events-none"
-                          style={{
-                            backgroundColor: String(rawVal).startsWith("#")
-                              ? String(rawVal)
-                              : "#1F2123",
-                          }}
-                        />
+                        <div className="relative flex items-center shrink-0">
+                          <input
+                            type="color"
+                            value={String(rawVal).startsWith("#") ? String(rawVal) : "#1F2123"}
+                            onChange={(e) => handleOverrideChange(key, e.target.value)}
+                            aria-label={`${controlLabel} color swatch`}
+                            className="opacity-0 absolute inset-0 w-full h-full cursor-pointer z-10"
+                          />
+                          <div
+                            className="w-[20px] h-[20px] rounded-full shadow-[inset_0_0_0_1px_rgba(0,0,0,0.12)] pointer-events-none"
+                            style={{
+                              backgroundColor: String(rawVal).startsWith("#")
+                                ? String(rawVal)
+                                : "#1F2123",
+                            }}
+                          />
+                        </div>
                       </div>
-                      <input
-                        type="text"
-                        value={String(rawVal)}
-                        onChange={(e) => handleOverrideChange(key, e.target.value)}
-                        className="font-sans text-[14px] text-[#1F2123] outline-none flex-1 min-w-0 bg-transparent"
-                      />
                     </div>
                   ) : typeLower === "boolean" ? (
                     <button
                       type="button"
+                      role="switch"
+                      aria-checked={String(rawVal) === "true"}
                       onClick={() =>
                         handleOverrideChange(key, String(rawVal) === "true" ? "false" : "true")
                       }
-                      className="bg-[#F7F9FB] border border-[#D7DADC] rounded-[58px] px-[16px] py-[11px] w-full flex items-center justify-between cursor-pointer hover:border-[#1F2123]/40 transition-colors"
+                      className={`${rowClass} cursor-pointer hover:bg-[#ECECEF]`}
                     >
-                      <span className="font-sans text-[14px] text-[#1F2123]">
-                        {String(rawVal) === "true" ? "Enabled" : "Disabled"}
+                      <span className="font-sans font-medium text-[14px] text-[#3F4145] truncate">
+                        {controlLabel}
                       </span>
                       <span
-                        className={`w-9 h-5 rounded-full transition-colors flex items-center p-0.5 ${
-                          String(rawVal) === "true" ? "bg-[#1F2123]" : "bg-[#CBCED1]"
+                        className={`w-9 h-5 rounded-full transition-colors flex items-center p-0.5 shrink-0 ${
+                          String(rawVal) === "true" ? "bg-[#1F2123]" : "bg-[#D1D3D6]"
                         }`}
                       >
                         <span
-                          className={`w-4 h-4 rounded-full bg-white transition-transform ${
+                          className={`w-4 h-4 rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,0.14)] transition-transform ${
                             String(rawVal) === "true" ? "translate-x-4" : "translate-x-0"
                           }`}
                         />
                       </span>
                     </button>
                   ) : typeLower === "select" && Array.isArray(config.options) ? (
-                    <select
-                      value={String(rawVal)}
-                      onChange={(e) => handleOverrideChange(key, e.target.value)}
-                      className="bg-[#F7F9FB] border border-[#D7DADC] rounded-[58px] px-[16px] py-[12px] w-full font-sans text-[14px] text-[#1F2123] outline-none focus:border-[#1F2123] transition-colors cursor-pointer"
-                    >
-                      {config.options.map((opt: string) => (
-                        <option key={opt} value={opt}>
-                          {opt}
-                        </option>
-                      ))}
-                    </select>
+                    <label className={`${rowClass} cursor-pointer hover:bg-[#ECECEF]`}>
+                      <span className="font-sans font-medium text-[14px] text-[#3F4145] truncate">
+                        {controlLabel}
+                      </span>
+                      <select
+                        value={String(rawVal)}
+                        onChange={(e) => handleOverrideChange(key, e.target.value)}
+                        className="font-sans font-medium text-[14px] text-[#111827] bg-transparent outline-none text-right cursor-pointer max-w-[55%]"
+                      >
+                        {config.options.map((opt: string) => (
+                          <option key={opt} value={opt}>
+                            {opt}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
                   ) : (
-                    <div className="bg-[#F7F9FB] border border-[#D7DADC] rounded-[58px] px-[16px] py-[11px] w-full flex items-center focus-within:border-[#1F2123] transition-colors">
+                    <label className={`${rowClass} cursor-text hover:bg-[#ECECEF]`}>
+                      <span className="font-sans font-medium text-[14px] text-[#3F4145] truncate">
+                        {controlLabel}
+                      </span>
                       <input
                         type={typeLower === "number" ? "number" : "text"}
                         value={String(rawVal)}
                         onChange={(e) => handleOverrideChange(key, e.target.value)}
-                        className="font-sans text-[14px] text-[#1F2123] outline-none flex-1 min-w-0 bg-transparent"
+                        className="font-sans font-medium text-[14px] text-[#111827] text-right outline-none w-[84px] min-w-0 bg-transparent tabular-nums"
                       />
-                    </div>
+                    </label>
                   )}
                 </div>
               );
