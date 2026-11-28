@@ -285,23 +285,23 @@ export const GooeyNav = dynamic(
   { loading: SkeletonLoader }
 );
 
-export const CreateMenu = dynamic(
-  () => import("@/components/motion-components/buttons/CreateMenu").then((m) => m.CreateMenu),
+export const PluginsMenu = dynamic(
+  () => import("@/components/motion-components/buttons/PluginsMenu").then((m) => m.PluginsMenu),
   { loading: SkeletonLoader }
 );
 
 export const componentRegistry: Record<string, ComponentRegistryEntry> = {
-  "create-menu": {
-    registryId: "create-menu",
-    name: "Create Menu",
+  "plugins-menu": {
+    registryId: "plugins-menu",
+    name: "Plugins Menu",
     category: "Buttons",
-    component: CreateMenu,
+    component: PluginsMenu,
     schema_definition: [
       {
         variable: "corner",
         label: "Corner Radius",
         type: "number",
-        defaultValue: "20",
+        defaultValue: "16",
       },
     ],
     snippets: {

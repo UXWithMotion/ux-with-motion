@@ -622,23 +622,19 @@ input:-webkit-autofill:active {
      the measured label — see Liquid.tsx — so this is the
      fallback for the frame before that measurement lands, and
      the height is the part that lives here. 46 before. */
-  --pill-w: 120px;
-  --pill-h: 38px;
+  --pill-w: 116px;
+  --pill-h: 48px;
   --panel-w: 212px;
   --panel-h: 166px;    /* four rows and the padding; no header any more */
   --w: var(--pill-w);
   --h: var(--pill-h);
-  --r: var(--crt-shut-r, 999px);
+  --r: var(--crt-shut-r, 24px);
 }
 
 .crt-stage[data-open="true"] {
   --w: var(--panel-w);
   --h: var(--panel-h);
-  /* 28 outside against a 10px inset leaves 18 for the rows to
-     nest in, and a 34px row rounds fully at 17 — so the two
-     curves are concentric rather than merely both round. The
-     Corner knob moves all three together; see Liquid.tsx. */
-  --r: var(--crt-r, 28px);
+  --r: var(--crt-r, 16px);
 }
 
 /* No metaball filter on this one, and that is the point. The
@@ -688,6 +684,7 @@ input:-webkit-autofill:active {
   border-radius: var(--r);
 
   background: var(--slab);
+  box-shadow: 0 0 0 1px var(--pane-edge);
 
   /* No shadow. It had four stacked ones, added when this
      became a white panel on the argument that a white panel on
@@ -772,6 +769,7 @@ input:-webkit-autofill:active {
   margin: auto;
   width: var(--pill-w);
   height: var(--pill-h);
+  padding: 12px 16px 12px 12px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -780,7 +778,9 @@ input:-webkit-autofill:active {
   background: none;
   color: var(--on-slab);
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.2;
   cursor: pointer;
   transition:
     width 420ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -872,20 +872,14 @@ input:-webkit-autofill:active {
   gap: 12px;
   height: 34px;
   padding: 0 16px;
-  /* fully round, so a row nests inside the card's own corners
-     instead of squaring off against them */
   border: 0;
-  border-radius: var(--crt-row-r, 999px);
+  border-radius: var(--crt-row-r, 10px);
   background: none;
-  /* 0.78, not the 0.72 this carried when the slab was dark.
-     The same fraction is not the same contrast once the ink
-     and the ground swap ends: light type at 0.72 on near
-     black measured comfortably, dark type at 0.72 on white
-     lands at 4.6:1 — over the line but only just, and this is
-     the menu's only body text. */
-  color: rgba(var(--on-slab-rgb), 0.78);
+  color: #505253;
   font-family: var(--font-ui);
   font-size: 13px;
+  font-weight: 400;
+  line-height: 19.5px;
   text-align: left;
   cursor: pointer;
   transition: color 220ms ease;

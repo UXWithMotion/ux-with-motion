@@ -55,12 +55,7 @@ export async function getAdminComponent(id: string) {
   return data;
 }
 
-/**
- * Cached public catalog query.
- * Selects only the lightweight fields needed for component cards:
- * Excludes heavy raw source strings, avoids synchronous auth checks, and caches the result.
- */
-export const getPublicCatalogComponents = unstable_cache(
+const fetchCachedPublicCatalogComponents = unstable_cache(
   async (): Promise<PublicCatalogCard[]> => {
     const supabase = createServiceRoleClient();
 
@@ -72,8 +67,7 @@ export const getPublicCatalogComponents = unstable_cache(
       .order("created_at", { ascending: false });
 
     if (error) {
-      console.error("Failed to load public catalog from DB:", error);
-      return [];
+      throw new Error(error.message);
     }
 
     return (data || []).map((comp) => ({
@@ -99,6 +93,20 @@ export const getPublicCatalogComponents = unstable_cache(
     tags: ["public-components-catalog"],
   }
 );
+
+/**
+ * Cached public catalog query.
+ * Throws inside `unstable_cache` on Supabase errors so transient failures never
+ * poison the cache with an empty array for 1 hour.
+ */
+export async function getPublicCatalogComponents(): Promise<PublicCatalogCard[]> {
+  try {
+    return await fetchCachedPublicCatalogComponents();
+  } catch (error) {
+    console.error("Failed to load public catalog from DB:", error);
+    return [];
+  }
+}
 
 /**
  * Backward-compatible wrapper returning cached public catalog data immediately.
