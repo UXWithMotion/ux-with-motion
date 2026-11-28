@@ -5,6 +5,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://www.uxwithmotion.com";
   const publicPaths = [
     "",
+    "/about",
     "/components",
     "/pricing",
     "/contact",

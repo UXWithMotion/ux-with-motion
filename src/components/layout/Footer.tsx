@@ -8,6 +8,7 @@ export interface FooterLinkItem {
 }
 
 const FEATURE_LINKS: FooterLinkItem[] = [
+  { label: "About", href: "/about" },
   { label: "Components", href: "/components" },
   // { label: "Pricing", href: "/pricing" },
   { label: "Contact us", href: "/contact" },
@@ -46,17 +47,16 @@ export function Footer() {
                   Features
                 </h3>
                 <ul className="flex flex-col gap-[32px] list-none p-0 m-0 font-sans font-medium text-[16px] text-[#454545] whitespace-nowrap">
-                  <li>
-                    <Link href="/components" className="hover:text-[#7D7F82] transition-colors leading-[1.2]">
-                      Components
-                    </Link>
-                  </li>
-                  {/* Pricing link temporarily disabled */}
-                  <li>
-                    <Link href="/contact" className="hover:text-[#7D7F82] transition-colors leading-[1.2]">
-                      Contact us
-                    </Link>
-                  </li>
+                  {FEATURE_LINKS.map((link) => (
+                    <li key={link.label}>
+                      <Link
+                        href={link.href || "#"}
+                        className="hover:text-[#7D7F82] transition-colors leading-[1.2]"
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
                 </ul>
               </div>
 
