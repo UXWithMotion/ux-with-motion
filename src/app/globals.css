@@ -625,7 +625,7 @@ input:-webkit-autofill:active {
   --pill-w: 116px;
   --pill-h: 48px;
   --panel-w: 212px;
-  --panel-h: 166px;    /* four rows and the padding; no header any more */
+  --panel-h: 190px;    /* four 40px rows + gaps + 12px padding */
   --w: var(--pill-w);
   --h: var(--pill-h);
   --r: var(--crt-shut-r, 24px);
@@ -870,16 +870,16 @@ input:-webkit-autofill:active {
   display: flex;
   align-items: center;
   gap: 12px;
-  height: 34px;
-  padding: 0 16px;
+  height: 40px;
+  padding: 10px 16px;
   border: 0;
   border-radius: var(--crt-row-r, 10px);
   background: none;
   color: #505253;
   font-family: var(--font-ui);
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 19.5px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.2;
   text-align: left;
   cursor: pointer;
   transition: color 220ms ease;

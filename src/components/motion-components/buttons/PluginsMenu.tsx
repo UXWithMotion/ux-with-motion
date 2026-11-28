@@ -168,7 +168,7 @@ export function PluginsMenu({
   const numericCorner = Number.isFinite(Number(corner)) ? Number(corner) : CRT_CORNER;
   const panelR = clamp(numericCorner, 0, CRT_MAX);
   const shutR = Math.min(24, panelR * (24 / CRT_CORNER));
-  const rowR = Math.min(17, Math.max(0, panelR * (10 / CRT_CORNER)));
+  const rowR = Math.min(20, Math.max(0, panelR * (10 / CRT_CORNER)));
 
   return (
     <motion.div
@@ -192,7 +192,7 @@ export function PluginsMenu({
           className="crt-body"
           animate={{
             width: open ? 212 : pillW,
-            height: open ? 166 : 48,
+            height: open ? 190 : 48,
             borderRadius: open ? panelR : shutR,
           }}
           transition={LIQUID_STILL}

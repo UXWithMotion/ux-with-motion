@@ -1,9 +1,7 @@
 <svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g id="framer">
-<g id="framer_2">
-<path id="vector" d="M3.45 10.6668H7.99999V15.0001L3.45 10.6668Z" fill-rule="evenodd" clip-rule="evenodd" fill="#7F7F80"/>
-<path id="vector_2" d="M7.99999 6.33323H3.45V10.6666H12.55L7.99999 6.33323Z" fill="#505253"/>
-<path id="vector_3" d="M3.45 2L7.99999 6.33333H12.55V2H3.45Z" fill="#505253"/>
-</g>
+<path id="vector" d="M3.45 10.6668H7.99999V15.0001L3.45 10.6668Z" fill-rule="evenodd" clip-rule="evenodd" fill="#0055FF"/>
+<path id="vector_2" d="M7.99999 6.33323H3.45V10.6666H12.55L7.99999 6.33323Z" fill="#0099FF"/>
+<path id="vector_3" d="M3.45 2L7.99999 6.33333H12.55V2H3.45Z" fill="#66CCFF"/>
 </g>
 </svg>
