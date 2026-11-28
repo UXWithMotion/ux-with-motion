@@ -29,7 +29,7 @@ export function ExpandableSearch() {
         width: isExpanded ? 250 : 46,
         paddingLeft: isExpanded ? 16 : 11,
         paddingRight: isExpanded ? 16 : 11,
-        borderColor: isExpanded ? "#A57FF0" : "transparent",
+        borderColor: isExpanded ? "#000000" : "transparent",
       }}
       transition={gentleSpring}
       className="relative flex h-[46px] items-center overflow-hidden rounded-[43px] border bg-[#F7F9FB] cursor-pointer"
