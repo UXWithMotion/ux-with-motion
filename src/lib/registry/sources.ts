@@ -87,6 +87,16 @@ export const officialComponentFiles: Record<string, string> = {
   "download-button": "src/components/motion-components/buttons/DownloadButton.tsx",
   "tabs-button": "src/components/motion-components/buttons/TabsButton.tsx",
   "services-indicator-button": "src/components/motion-components/buttons/ServicesIndicatorButton.tsx",
+  "ai-chat-message": "src/components/motion-components/ai/AiChatMessage.tsx",
+  "ai-typing-indicator": "src/components/motion-components/ai/AiTypingIndicator.tsx",
+  "ai-model-picker": "src/components/motion-components/ai/AiModelPicker.tsx",
+  "ai-source-citations": "src/components/motion-components/ai/AiSourceCitations.tsx",
+  "ai-follow-up-questions": "src/components/motion-components/ai/AiFollowUpQuestions.tsx",
+  "ai-chat-sidebar": "src/components/motion-components/ai/AiChatSidebar.tsx",
+  "ai-prompt-suggestions": "src/components/motion-components/ai/AiPromptSuggestions.tsx",
+  "ai-code-block": "src/components/motion-components/ai/AiCodeBlock.tsx",
+  "ai-tool-call-card": "src/components/motion-components/ai/AiToolCallCard.tsx",
+  "ai-voice-orb": "src/components/motion-components/ai/AiVoiceOrb.tsx",
 };
 
 // Registry of official reviewed sources

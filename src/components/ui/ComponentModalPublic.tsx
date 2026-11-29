@@ -649,7 +649,7 @@ export function ComponentModalPublic({
                   </button>
 
                   {/* Live Interactive Node */}
-                  <div className="w-full h-full transform flex items-center justify-center scale-100 sm:scale-105 pointer-events-auto">
+                  <div className="w-full h-full flex items-center justify-center p-4 overflow-y-auto pointer-events-auto">
                     {renderPreviewContent(true)}
                   </div>
                 </div>
@@ -902,8 +902,8 @@ export function ComponentModalPublic({
                 className="bg-[#FBFCFD] w-full max-w-[1301px] h-full max-h-[692px] rounded-[40px] p-[32px] flex flex-col md:flex-row gap-[24px] pointer-events-auto shadow-2xl overflow-hidden"
               >
                 {/* Left Side: Preview Area */}
-                <div className="bg-[#FBFCFD] border border-[#DEE1E4] rounded-[28px] w-full md:w-[572px] h-full shrink-0 relative flex items-center justify-center overflow-hidden">
-                  <div className="w-full h-full transform flex items-center justify-center scale-110">
+                <div className="bg-[#FBFCFD] border border-[#DEE1E4] rounded-[28px] w-full md:w-[572px] h-full shrink-0 relative flex items-center justify-center overflow-hidden p-6 md:p-8">
+                  <div className="w-full h-full flex items-center justify-center overflow-y-auto">
                     {renderPreviewContent(false)}
                   </div>
                 </div>

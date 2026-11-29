@@ -101,7 +101,7 @@ export function ComponentPreviewResolver({
         )}
 
         {hasReactRenderer && ComponentToRender ? (
-          <div className="w-full h-full flex items-center justify-center p-6 md:p-8">
+          <div className="w-full h-full flex items-center justify-center p-6 md:p-8 overflow-y-auto">
             <ComponentToRender {...controlsValues} />
           </div>
         ) : hasHtmlFallback ? (

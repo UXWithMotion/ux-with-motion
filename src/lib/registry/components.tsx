@@ -290,6 +290,59 @@ export const PluginsMenu = dynamic(
   { loading: SkeletonLoader }
 );
 
+
+// ─── AI Chat Kit ────────────────────────────────────────────────────────────
+
+export const AiChatMessage = dynamic(
+  () => import("@/components/motion-components/ai/AiChatMessage").then((m) => m.AiChatMessage),
+  { loading: SkeletonLoader }
+);
+
+export const AiTypingIndicator = dynamic(
+  () => import("@/components/motion-components/ai/AiTypingIndicator").then((m) => m.AiTypingIndicator),
+  { loading: SkeletonLoader }
+);
+
+export const AiModelPicker = dynamic(
+  () => import("@/components/motion-components/ai/AiModelPicker").then((m) => m.AiModelPicker),
+  { loading: SkeletonLoader }
+);
+
+export const AiSourceCitations = dynamic(
+  () => import("@/components/motion-components/ai/AiSourceCitations").then((m) => m.AiSourceCitations),
+  { loading: SkeletonLoader }
+);
+
+export const AiFollowUpQuestions = dynamic(
+  () => import("@/components/motion-components/ai/AiFollowUpQuestions").then((m) => m.AiFollowUpQuestions),
+  { loading: SkeletonLoader }
+);
+
+export const AiChatSidebar = dynamic(
+  () => import("@/components/motion-components/ai/AiChatSidebar").then((m) => m.AiChatSidebar),
+  { loading: SkeletonLoader }
+);
+
+export const AiPromptSuggestions = dynamic(
+  () => import("@/components/motion-components/ai/AiPromptSuggestions").then((m) => m.AiPromptSuggestions),
+  { loading: SkeletonLoader }
+);
+
+export const AiCodeBlock = dynamic(
+  () => import("@/components/motion-components/ai/AiCodeBlock").then((m) => m.AiCodeBlock),
+  { loading: SkeletonLoader }
+);
+
+export const AiToolCallCard = dynamic(
+  () => import("@/components/motion-components/ai/AiToolCallCard").then((m) => m.AiToolCallCard),
+  { loading: SkeletonLoader }
+);
+
+export const AiVoiceOrb = dynamic(
+  () => import("@/components/motion-components/ai/AiVoiceOrb").then((m) => m.AiVoiceOrb),
+  { loading: SkeletonLoader }
+);
+
 export const componentRegistry: Record<string, ComponentRegistryEntry> = {
   "plugins-menu": {
     registryId: "plugins-menu",
@@ -1114,6 +1167,467 @@ export const componentRegistry: Record<string, ComponentRegistryEntry> = {
     name: "Services Indicator Button",
     category: "Buttons",
     component: ServicesIndicatorButton,
+    snippets: {
+      html: "",
+      css: "",
+      react: "",
+    },
+  },
+
+  // ─── AI Chat Kit ──────────────────────────────────────────────────────────
+
+  "ai-chat-message": {
+    registryId: "ai-chat-message",
+    name: "AI Chat Message",
+    category: "AI Chat",
+    seo: {
+      seoTitle: "AI Chat Message \u2014 Animated AI Chat Component | UX With Motion",
+      metaDescription: "A full chat turn: user bubble plus an assistant reply that streams in word-by-word with a soft blur reveal, then copy, retry, read-aloud and feedback actions.",
+    },
+    component: AiChatMessage,
+    schema_definition: [],
+    controls: [
+      { name: "question", label: "User Question", type: "text", defaultValue: "What makes a micro-interaction feel expensive?", description: "Prompt shown in the user bubble." },
+      { name: "model", label: "Model Label", type: "text", defaultValue: "Claude Opus", description: "Name shown beside the assistant avatar." },
+      { name: "autoPlay", label: "Stream Answer", type: "boolean", defaultValue: true, description: "Streams the answer word-by-word on mount." },
+      { name: "showActions", label: "Show Actions", type: "boolean", defaultValue: true, description: "Reveals copy / retry / read aloud / feedback once streaming finishes." },
+    ],
+    docs: {
+      overview: "A complete chat exchange in one component. The user prompt sits in a right-aligned bubble; the assistant answer streams in word-by-word with a blur-to-sharp reveal and a blinking caret. When the stream settles, an action row rises into place: copy morphs into a check, retry spins and replays the stream, read aloud uses the browser speech engine, and the thumbs pair pops on select.",
+      useCases: [
+        "ChatGPT / Claude style conversation views",
+        "Support assistants and in-product copilots",
+        "Demos of streamed LLM output",
+      ],
+      dependencies: [{ name: "framer-motion" }, { name: "lucide-react" }],
+      setupInstructions: "Install framer-motion and lucide-react, then copy AiChatMessage.tsx into your components folder. Styling is plain Tailwind utility classes; no global CSS required.",
+      usageExample: "<AiChatMessage\n  question=\"What makes a micro-interaction feel expensive?\"\n  answer=\"Restraint, mostly…\"\n  model=\"Claude Opus\"\n  onFeedback={(vote) => console.log(vote)}\n/>",
+      supportedProps: [
+        { prop: "question", type: "string", defaultVal: "\"What makes…\"", description: "User prompt shown in the top bubble." },
+        { prop: "answer", type: "string", defaultVal: "\"Restraint, mostly…\"", description: "Assistant reply that streams in." },
+        { prop: "model", type: "string", defaultVal: "\"Claude Opus\"", description: "Label beside the assistant avatar." },
+        { prop: "autoPlay", type: "boolean", defaultVal: "true", description: "Stream the answer on mount." },
+        { prop: "wordDelay", type: "number", defaultVal: "55", description: "Milliseconds between streamed words." },
+        { prop: "showActions", type: "boolean", defaultVal: "true", description: "Show the action row after streaming." },
+        { prop: "onCopy", type: "(answer: string) => void", defaultVal: "—", description: "Called when the answer is copied." },
+        { prop: "onRetry", type: "() => void", defaultVal: "—", description: "Called when retry is pressed." },
+        { prop: "onFeedback", type: "(vote: \"up\" | \"down\" | null) => void", defaultVal: "—", description: "Called when feedback changes." },
+      ],
+      accessibilityNotes: "Action buttons have accessible names and aria-pressed states. Streaming respects prefers-reduced-motion by rendering the full answer immediately.",
+      relatedComponents: [
+        { slug: "ai-typing-indicator", name: "AI Typing Indicator" },
+        { slug: "ai-composer", name: "AI Composer" },
+        { slug: "ai-reasoning-drawer", name: "AI Reasoning Drawer" },
+      ],
+    },
+    snippets: {
+      html: "",
+      css: "",
+      react: "",
+    },
+  },
+
+  "ai-typing-indicator": {
+    registryId: "ai-typing-indicator",
+    name: "AI Typing Indicator",
+    category: "AI Chat",
+    seo: {
+      seoTitle: "AI Typing Indicator \u2014 Animated AI Chat Component | UX With Motion",
+      metaDescription: "The assistant-is-working state in three styles \u2014 bouncing dots, shimmer sweep, or orbiting spark \u2014 with status copy that cycles thinking \u2192 searching \u2192 writing.",
+    },
+    component: AiTypingIndicator,
+    schema_definition: [],
+    controls: [
+      { name: "variant", label: "Style", type: "enum", defaultValue: "shimmer", options: ["shimmer", "dots", "orbit"], description: "Visual style of the working state." },
+      { name: "cycle", label: "Cycle Labels", type: "boolean", defaultValue: true, description: "Rotate through the status labels." },
+      { name: "showAvatar", label: "Show Avatar", type: "boolean", defaultValue: true, description: "Show the assistant avatar on the left." },
+    ],
+    docs: {
+      overview: "A compact status pill for the moment between sending and the first token. Choose bouncing dots, a shimmer sweep across the label, or a small orbiting spark. Status copy cycles through the stages a modern assistant goes through with a blur cross-fade, and an elapsed timer makes long waits feel accounted for.",
+      useCases: [
+        "Waiting state before the first streamed token",
+        "Agent / tool progress hints",
+        "Voice or upload processing states",
+      ],
+      dependencies: [{ name: "framer-motion" }, { name: "lucide-react" }],
+      setupInstructions: "Install framer-motion and lucide-react, then copy AiTypingIndicator.tsx into your components folder. Styling is plain Tailwind utility classes; no global CSS required.",
+      usageExample: "<AiTypingIndicator variant=\"shimmer\" labels={[\"Thinking\", \"Searching\", \"Writing\"]} />",
+      supportedProps: [
+        { prop: "variant", type: "\"dots\" | \"shimmer\" | \"orbit\"", defaultVal: "\"shimmer\"", description: "Visual style." },
+        { prop: "labels", type: "string[]", defaultVal: "4 stages", description: "Status lines cycled while working." },
+        { prop: "cycle", type: "boolean", defaultVal: "true", description: "Cycle through labels automatically." },
+        { prop: "interval", type: "number", defaultVal: "2200", description: "Milliseconds per label." },
+        { prop: "showAvatar", type: "boolean", defaultVal: "true", description: "Show the assistant avatar." },
+      ],
+      accessibilityNotes: "Rendered with role=\"status\" and aria-live=\"polite\" so label changes are announced without interrupting.",
+      relatedComponents: [
+        { slug: "ai-chat-message", name: "AI Chat Message" },
+        { slug: "ai-tool-call-card", name: "AI Tool Call Card" },
+        { slug: "ai-reasoning-drawer", name: "AI Reasoning Drawer" },
+      ],
+    },
+    snippets: {
+      html: "",
+      css: "",
+      react: "",
+    },
+  },
+
+  "ai-model-picker": {
+    registryId: "ai-model-picker",
+    name: "AI Model Picker",
+    category: "AI Chat",
+    seo: {
+      seoTitle: "AI Model Picker \u2014 Animated AI Chat Component | UX With Motion",
+      metaDescription: "A chat model switcher: popover scales out of its trigger, a highlight pill glides between models, the active model draws a check, plus an extended-thinking switch.",
+    },
+    component: AiModelPicker,
+    schema_definition: [],
+    controls: [
+      { name: "defaultOpen", label: "Open on Mount", type: "boolean", defaultValue: false, description: "Show the popover open (useful for previews)." },
+      { name: "showThinkingToggle", label: "Thinking Switch", type: "boolean", defaultValue: true, description: "Show the extended thinking switch under the list." },
+    ],
+    docs: {
+      overview: "The model switcher found at the top of ChatGPT and Claude. A quiet trigger opens a popover that scales and un-blurs out of its anchor. One highlight pill glides between rows on hover or arrow keys, the selected model carries a check that pops in, badges mark Pro and New models, and an extended-thinking switch sits under the list.",
+      useCases: [
+        "Model selection in chat headers",
+        "Choosing quality / speed tiers",
+        "Any compact option picker with descriptions",
+      ],
+      dependencies: [{ name: "framer-motion" }, { name: "lucide-react" }],
+      setupInstructions: "Install framer-motion and lucide-react, then copy AiModelPicker.tsx into your components folder. Styling is plain Tailwind utility classes; no global CSS required.",
+      usageExample: "<AiModelPicker\n  defaultModel=\"sonnet\"\n  onChange={(model) => setModel(model.id)}\n  onThinkingChange={setThinking}\n/>",
+      supportedProps: [
+        { prop: "models", type: "AiModelOption[]", defaultVal: "Opus / Sonnet / Haiku / Writer", description: "Models listed in the popover." },
+        { prop: "defaultModel", type: "string", defaultVal: "first model", description: "Initially selected model id." },
+        { prop: "defaultOpen", type: "boolean", defaultVal: "false", description: "Open the popover on mount." },
+        { prop: "showThinkingToggle", type: "boolean", defaultVal: "true", description: "Show the extended thinking switch." },
+        { prop: "onChange", type: "(model: AiModelOption) => void", defaultVal: "—", description: "Called when a model is picked." },
+        { prop: "onThinkingChange", type: "(enabled: boolean) => void", defaultVal: "—", description: "Called when the switch flips." },
+      ],
+      accessibilityNotes: "Trigger exposes aria-haspopup / aria-expanded; the list is a listbox with aria-activedescendant. Arrow keys move, Enter selects, Escape closes and returns focus. The thinking control is a role=\"switch\".",
+      relatedComponents: [
+        { slug: "ai-composer", name: "AI Composer" },
+        { slug: "ai-chat-sidebar", name: "AI Chat Sidebar" },
+        { slug: "product-type-dropdown", name: "Product Type Dropdown" },
+      ],
+    },
+    snippets: {
+      html: "",
+      css: "",
+      react: "",
+    },
+  },
+
+  "ai-source-citations": {
+    registryId: "ai-source-citations",
+    name: "AI Source Citations",
+    category: "AI Chat",
+    seo: {
+      seoTitle: "AI Source Citations \u2014 Animated AI Chat Component | UX With Motion",
+      metaDescription: "Perplexity-style sources: favicon stack, source cards and inline numbered citations linked both ways on hover, with a +N more tile that expands into a grid.",
+    },
+    component: AiSourceCitations,
+    schema_definition: [],
+    controls: [
+      { name: "showAnswer", label: "Show Answer", type: "boolean", defaultValue: true, description: "Show the answer paragraph with inline citations." },
+      { name: "defaultExpanded", label: "Expanded", type: "boolean", defaultValue: false, description: "Start with every source visible." },
+    ],
+    docs: {
+      overview: "Answer-engine sources in the style of Perplexity. A stacked favicon summary heads a row of source cards, and the answer below carries inline numbered citations. Hovering a citation lifts its card; hovering a card lights up its citations. The +N more tile expands the row into a full grid with a staggered, layout-animated reveal.",
+      useCases: [
+        "Search and answer engines",
+        "RAG / grounded chat answers",
+        "Research assistants that show provenance",
+      ],
+      dependencies: [{ name: "framer-motion" }, { name: "lucide-react" }],
+      setupInstructions: "Install framer-motion and lucide-react, then copy AiSourceCitations.tsx into your components folder. Styling is plain Tailwind utility classes; no global CSS required.",
+      usageExample: "<AiSourceCitations\n  sources={[{ title: \"Easing curves explained\", domain: \"easings.net\" }]}\n  answer={[{ text: \"Use springs for UI motion.\", cite: [1] }]}\n/>",
+      supportedProps: [
+        { prop: "sources", type: "AiSource[]", defaultVal: "6 sample sources", description: "Sources shown as cards." },
+        { prop: "answer", type: "AiAnswerSegment[]", defaultVal: "sample answer", description: "Answer text with cite numbers per segment." },
+        { prop: "visibleCount", type: "number", defaultVal: "3", description: "Cards shown before the +N tile." },
+        { prop: "showAnswer", type: "boolean", defaultVal: "true", description: "Render the answer paragraph." },
+        { prop: "defaultExpanded", type: "boolean", defaultVal: "false", description: "Start expanded." },
+        { prop: "onSourceClick", type: "(source, index) => void", defaultVal: "—", description: "Called when a card or citation is clicked." },
+      ],
+      accessibilityNotes: "Citations are buttons labelled with their source title; cards are links with visible focus rings. Hover linkage is mirrored on keyboard focus.",
+      relatedComponents: [
+        { slug: "ai-follow-up-questions", name: "AI Follow-up Questions" },
+        { slug: "ai-tool-call-card", name: "AI Tool Call Card" },
+        { slug: "ai-search-toggle", name: "AI Search Toggle" },
+      ],
+    },
+    snippets: {
+      html: "",
+      css: "",
+      react: "",
+    },
+  },
+
+  "ai-follow-up-questions": {
+    registryId: "ai-follow-up-questions",
+    name: "AI Follow-up Questions",
+    category: "AI Chat",
+    seo: {
+      seoTitle: "AI Follow-up Questions \u2014 Animated AI Chat Component | UX With Motion",
+      metaDescription: "A Related list under an answer: rows cascade in, nudge and swap plus for arrow on hover, and a picked question spins then confirms with a check.",
+    },
+    component: AiFollowUpQuestions,
+    schema_definition: [],
+    controls: [
+      { name: "title", label: "Heading", type: "text", defaultValue: "Related", description: "Heading above the list." },
+    ],
+    docs: {
+      overview: "The Related questions block that closes an answer. Rows cascade in on mount; on hover a row tints, the question nudges right and the plus rotates into an arrow. Picking a question dims its siblings, swaps the icon for a spinner while it is asked, then confirms with a check before the list settles back.",
+      useCases: [
+        "Suggested follow-ups after an AI answer",
+        "Help-centre related articles",
+        "Onboarding next-step prompts",
+      ],
+      dependencies: [{ name: "framer-motion" }, { name: "lucide-react" }],
+      setupInstructions: "Install framer-motion and lucide-react, then copy AiFollowUpQuestions.tsx into your components folder. Styling is plain Tailwind utility classes; no global CSS required.",
+      usageExample: "<AiFollowUpQuestions onSelect={(q) => send(q)} />",
+      supportedProps: [
+        { prop: "questions", type: "string[]", defaultVal: "4 sample questions", description: "Questions listed." },
+        { prop: "title", type: "string", defaultVal: "\"Related\"", description: "Heading above the list." },
+        { prop: "onSelect", type: "(question: string, index: number) => void", defaultVal: "—", description: "Called when a question is picked." },
+      ],
+      accessibilityNotes: "Each row is a native button; hover affordances also apply on keyboard focus.",
+      relatedComponents: [
+        { slug: "ai-source-citations", name: "AI Source Citations" },
+        { slug: "ai-prompt-suggestions", name: "AI Prompt Suggestions" },
+        { slug: "ai-chat-message", name: "AI Chat Message" },
+      ],
+    },
+    snippets: {
+      html: "",
+      css: "",
+      react: "",
+    },
+  },
+
+  "ai-chat-sidebar": {
+    registryId: "ai-chat-sidebar",
+    name: "AI Chat Sidebar",
+    category: "AI Chat",
+    seo: {
+      seoTitle: "AI Chat Sidebar \u2014 Animated AI Chat Component | UX With Motion",
+      metaDescription: "Conversation history for a chat app: date-grouped threads, a gliding active pill, live search, hover pin/delete, New chat that slides in, and a collapse-to-rail control.",
+    },
+    component: AiChatSidebar,
+    schema_definition: [],
+    controls: [
+      { name: "defaultCollapsed", label: "Collapsed", type: "boolean", defaultValue: false, description: "Start folded to the icon rail." },
+      { name: "appName", label: "App Name", type: "text", defaultValue: "Assistant", description: "Name shown in the header." },
+      { name: "userName", label: "User Name", type: "text", defaultValue: "Sahil P.", description: "Name shown in the account footer." },
+      { name: "plan", label: "Plan Badge", type: "text", defaultValue: "Pro", description: "Plan label in the footer." },
+    ],
+    docs: {
+      overview: "The history panel of a ChatGPT- or Claude-style app. Threads are grouped by date with a single active pill that glides between rows. Search filters with layout animation, hover reveals pin and delete (pinning lifts a thread into its own group), New chat slides a fresh thread in at the top, and the collapse control folds the panel down to an icon rail.",
+      useCases: [
+        "Chat app history navigation",
+        "Document or project switchers",
+        "Any grouped list with quick actions",
+      ],
+      dependencies: [{ name: "framer-motion" }, { name: "lucide-react" }],
+      setupInstructions: "Install framer-motion and lucide-react, then copy AiChatSidebar.tsx into your components folder. Styling is plain Tailwind utility classes; no global CSS required.",
+      usageExample: "<AiChatSidebar\n  threads={threads}\n  onSelect={(t) => router.push(`/c/${t.id}`)}\n  onNewChat={createThread}\n/>",
+      supportedProps: [
+        { prop: "threads", type: "AiThread[]", defaultVal: "7 sample threads", description: "Threads with id, title, group and pinned." },
+        { prop: "defaultActiveId", type: "string", defaultVal: "second thread", description: "Initially active thread id." },
+        { prop: "defaultCollapsed", type: "boolean", defaultVal: "false", description: "Start folded to the icon rail." },
+        { prop: "appName", type: "string", defaultVal: "\"Assistant\"", description: "Header label." },
+        { prop: "userName", type: "string", defaultVal: "\"Sahil P.\"", description: "Footer account name." },
+        { prop: "plan", type: "string", defaultVal: "\"Pro\"", description: "Footer plan badge." },
+        { prop: "onSelect", type: "(thread: AiThread) => void", defaultVal: "—", description: "Called when a thread is selected." },
+        { prop: "onNewChat", type: "() => void", defaultVal: "—", description: "Called when New chat is pressed." },
+      ],
+      accessibilityNotes: "Rendered as an aside with a labelled nav; the active thread has aria-current. Pin and delete buttons are labelled and appear on focus as well as hover.",
+      relatedComponents: [
+        { slug: "sidebar", name: "Sidebar" },
+        { slug: "ai-model-picker", name: "AI Model Picker" },
+        { slug: "ai-prompt-suggestions", name: "AI Prompt Suggestions" },
+      ],
+    },
+    snippets: {
+      html: "",
+      css: "",
+      react: "",
+    },
+  },
+
+  "ai-prompt-suggestions": {
+    registryId: "ai-prompt-suggestions",
+    name: "AI Prompt Suggestions",
+    category: "AI Chat",
+    seo: {
+      seoTitle: "AI Prompt Suggestions \u2014 Animated AI Chat Component | UX With Motion",
+      metaDescription: "Topic chips with a sliding pill and starter cards that lift, tilt and swap with a staggered cross-fade for new chat empty states.",
+    },
+    component: AiPromptSuggestions,
+    schema_definition: [],
+    controls: [
+      { name: "defaultTopic", label: "Topic", type: "enum", defaultValue: "write", options: ["write", "learn", "code", "plan"], description: "Topic selected on mount." },
+    ],
+    docs: {
+      overview: "An interactive starter prompt picker for empty chat states. A segmented row of topics has a pill that slides to the active one, and a grid of starter cards swaps with a staggered cross-fade when the topic changes. Cards lift on hover, their icon tile tilts and an arrow slides in from the corner.",
+      useCases: [
+        "New chat / empty conversation screens",
+        "Onboarding prompts for AI features",
+        "Template pickers",
+      ],
+      dependencies: [{ name: "framer-motion" }, { name: "lucide-react" }],
+      setupInstructions: "Install framer-motion and lucide-react, then copy AiPromptSuggestions.tsx into your components folder. Styling is plain Tailwind utility classes; no global CSS required.",
+      usageExample: "<AiPromptSuggestions onSelect={(prompt) => setDraft(prompt)} />",
+      supportedProps: [
+        { prop: "defaultTopic", type: "\"write\" | \"learn\" | \"code\" | \"plan\"", defaultVal: "\"write\"", description: "Topic selected on mount." },
+        { prop: "onSelect", type: "(prompt: string, topic) => void", defaultVal: "—", description: "Called when a card is picked." },
+      ],
+      accessibilityNotes: "Topics are a tablist with aria-selected; cards are buttons whose hover state also applies on focus.",
+      relatedComponents: [
+        { slug: "ai-composer", name: "AI Composer" },
+        { slug: "ai-follow-up-questions", name: "AI Follow-up Questions" },
+        { slug: "ai-chat-sidebar", name: "AI Chat Sidebar" },
+      ],
+    },
+    snippets: {
+      html: "",
+      css: "",
+      react: "",
+    },
+  },
+
+  "ai-code-block": {
+    registryId: "ai-code-block",
+    name: "AI Code Block",
+    category: "AI Chat",
+    seo: {
+      seoTitle: "AI Code Block \u2014 Animated AI Chat Component | UX With Motion",
+      metaDescription: "How an assistant hands you code: file tabs with a sliding underline, copy that expands to Copied, soft wrap, line numbers, light highlighting and streamed-in lines.",
+    },
+    component: AiCodeBlock,
+    schema_definition: [],
+    controls: [
+      { name: "animateIn", label: "Stream Lines", type: "boolean", defaultValue: true, description: "Write lines in on mount like a streamed reply." },
+      { name: "defaultWrap", label: "Soft Wrap", type: "boolean", defaultValue: false, description: "Start with soft wrap enabled." },
+    ],
+    docs: {
+      overview: "A code block built for AI answers. File tabs carry a sliding underline, the copy control expands its label to Copied with a check, soft wrap toggles in place, and a tiny dependency-free highlighter colours keywords, strings, comments, numbers and JSX tags. Lines write themselves in on mount, and long snippets fold behind a fading Show more.",
+      useCases: [
+        "Code answers in AI chat",
+        "Docs and snippet showcases",
+        "Multi-file examples",
+      ],
+      dependencies: [{ name: "framer-motion" }, { name: "lucide-react" }],
+      setupInstructions: "Install framer-motion and lucide-react, then copy AiCodeBlock.tsx into your components folder. Styling is plain Tailwind utility classes; no global CSS required.",
+      usageExample: "<AiCodeBlock\n  files={[{ name: \"index.ts\", language: \"TypeScript\", code: source }]}\n  onCopy={(code) => track(\"copy\")}\n/>",
+      supportedProps: [
+        { prop: "files", type: "AiCodeFile[]", defaultVal: "2 sample files", description: "Files shown as tabs." },
+        { prop: "animateIn", type: "boolean", defaultVal: "true", description: "Stream lines in on mount." },
+        { prop: "maxLines", type: "number", defaultVal: "14", description: "Lines shown before folding." },
+        { prop: "defaultWrap", type: "boolean", defaultVal: "false", description: "Start with soft wrap on." },
+        { prop: "onCopy", type: "(code: string, file) => void", defaultVal: "—", description: "Called when code is copied." },
+      ],
+      accessibilityNotes: "Tabs use role=\"tab\" / aria-selected, wrap is a toggle with aria-pressed, and the fold control exposes aria-expanded. Line numbers are aria-hidden.",
+      relatedComponents: [
+        { slug: "smooth-copy-input", name: "Smooth Copy Input" },
+        { slug: "ai-chat-message", name: "AI Chat Message" },
+        { slug: "ai-tool-call-card", name: "AI Tool Call Card" },
+      ],
+    },
+    snippets: {
+      html: "",
+      css: "",
+      react: "",
+    },
+  },
+
+  "ai-tool-call-card": {
+    registryId: "ai-tool-call-card",
+    name: "AI Tool Call Card",
+    category: "AI Chat",
+    seo: {
+      seoTitle: "AI Tool Call Card \u2014 Animated AI Chat Component | UX With Motion",
+      metaDescription: "An agent showing its work: steps move pending \u2192 running \u2192 done along a filling rail, search results pop in, the header shimmers then settles with replay.",
+    },
+    component: AiToolCallCard,
+    schema_definition: [],
+    controls: [
+      { name: "runningLabel", label: "Running Label", type: "text", defaultValue: "Researching your question", description: "Header text while steps run." },
+      { name: "autoPlay", label: "Auto Play", type: "boolean", defaultValue: true, description: "Run the steps on mount." },
+      { name: "defaultOpen", label: "Open", type: "boolean", defaultValue: true, description: "Start with the steps visible." },
+    ],
+    docs: {
+      overview: "Agent-mode progress for tool calls. Each step moves from pending to running (a spinning ring) to done (a check that pops in) while the rail between nodes fills like a progress bar. Search steps reveal their result chips one by one. The header shimmers while the agent works, then settles into a summary with a replay control, and the whole card folds to its header.",
+      useCases: [
+        "Agent / deep-research progress",
+        "Tool and function call transparency",
+        "Multi-step background jobs",
+      ],
+      dependencies: [{ name: "framer-motion" }, { name: "lucide-react" }],
+      setupInstructions: "Install framer-motion and lucide-react, then copy AiToolCallCard.tsx into your components folder. Styling is plain Tailwind utility classes; no global CSS required.",
+      usageExample: "<AiToolCallCard\n  steps={[{ kind: \"search\", title: \"Searched the web\", results: [\"web.dev\"] }]}\n  onComplete={() => setDone(true)}\n/>",
+      supportedProps: [
+        { prop: "steps", type: "AiToolStep[]", defaultVal: "4 sample steps", description: "Steps with kind, title, detail and results." },
+        { prop: "runningLabel", type: "string", defaultVal: "\"Researching your question\"", description: "Header while running." },
+        { prop: "autoPlay", type: "boolean", defaultVal: "true", description: "Run steps on mount." },
+        { prop: "stepDuration", type: "number", defaultVal: "1300", description: "Milliseconds per step." },
+        { prop: "defaultOpen", type: "boolean", defaultVal: "true", description: "Start expanded." },
+        { prop: "onComplete", type: "() => void", defaultVal: "—", description: "Called when all steps finish." },
+      ],
+      accessibilityNotes: "The header is a disclosure button with aria-expanded / aria-controls; steps are an ordered list. Replay is labelled.",
+      relatedComponents: [
+        { slug: "ai-typing-indicator", name: "AI Typing Indicator" },
+        { slug: "ai-reasoning-drawer", name: "AI Reasoning Drawer" },
+        { slug: "ai-source-citations", name: "AI Source Citations" },
+      ],
+    },
+    snippets: {
+      html: "",
+      css: "",
+      react: "",
+    },
+  },
+
+  "ai-voice-orb": {
+    registryId: "ai-voice-orb",
+    name: "AI Voice Orb",
+    category: "AI Chat",
+    seo: {
+      seoTitle: "AI Voice Orb \u2014 Animated AI Chat Component | UX With Motion",
+      metaDescription: "Voice mode centrepiece: a gradient blob that breathes when idle, swells with your voice while listening and pulses when speaking, with mute and end controls.",
+    },
+    component: AiVoiceOrb,
+    schema_definition: [],
+    controls: [
+      { name: "defaultState", label: "State", type: "enum", defaultValue: "idle", options: ["idle", "listening", "speaking"], description: "Initial conversation state." },
+      { name: "autoReply", label: "Auto Reply", type: "boolean", defaultValue: true, description: "Hand the turn to the assistant after you stop talking." },
+    ],
+    docs: {
+      overview: "The centre of a voice conversation, in the spirit of ChatGPT and Claude voice mode. A soft gradient blob morphs and breathes when idle, swells with your voice while listening and pulses in phrases while the assistant speaks. Audio level drives motion values directly (no re-render per frame), from the real microphone when liveMicrophone is on or a gentle simulation otherwise. Tap the orb to talk; mute and end sit underneath.",
+      useCases: [
+        "Voice mode in AI assistants",
+        "Audio recording / dictation states",
+        "Ambient presence indicators",
+      ],
+      dependencies: [{ name: "framer-motion" }, { name: "lucide-react" }],
+      setupInstructions: "Install framer-motion and lucide-react, then copy AiVoiceOrb.tsx into your components folder. Styling is plain Tailwind utility classes; no global CSS required.",
+      usageExample: "<AiVoiceOrb liveMicrophone onStateChange={(s) => console.log(s)} onEnd={close} />",
+      supportedProps: [
+        { prop: "defaultState", type: "\"idle\" | \"listening\" | \"speaking\"", defaultVal: "\"idle\"", description: "Initial state." },
+        { prop: "liveMicrophone", type: "boolean", defaultVal: "false", description: "Drive the orb from the real microphone (asks permission)." },
+        { prop: "autoReply", type: "boolean", defaultVal: "true", description: "Switch to speaking after listening ends." },
+        { prop: "onStateChange", type: "(state) => void", defaultVal: "—", description: "Called on state changes." },
+        { prop: "onEnd", type: "() => void", defaultVal: "—", description: "Called when the call is ended." },
+      ],
+      accessibilityNotes: "The orb is a labelled button; state changes are announced through an aria-live region. Mute is a toggle with aria-pressed. Reduced motion scales the audio response down.",
+      relatedComponents: [
+        { slug: "ai-composer", name: "AI Composer" },
+        { slug: "live-session", name: "Live Session" },
+        { slug: "ai-typing-indicator", name: "AI Typing Indicator" },
+      ],
+    },
     snippets: {
       html: "",
       css: "",
