@@ -76,6 +76,7 @@ export interface ComponentSnippets {
   css?: string;
   react?: string;
   nextjs?: string;
+  prompt?: string;
 }
 
 export interface ComponentServerEntry {

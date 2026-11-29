@@ -64,7 +64,7 @@ const defaultState: ComponentBuilderState = {
   registry_id: "",
   category: "inputs",
   source_type: "react",
-  snippets: { html: "", css: "", react: "" },
+  snippets: { html: "", css: "", react: "", prompt: "" },
   schema_definition: [],
   controls_values: {},
   docs: defaultDocs,
@@ -86,6 +86,10 @@ export function BuilderProvider({
   const [state, setState] = useState<ComponentBuilderState>({
     ...defaultState,
     ...initialState,
+    snippets: {
+      ...defaultState.snippets,
+      ...(initialState?.snippets || {}),
+    },
     docs: {
       ...defaultDocs,
       ...(initialState?.docs || {}),
@@ -105,9 +109,9 @@ export function BuilderProvider({
     }));
   };
 
-  const nextStep = () => updateState({ currentStep: Math.min(state.currentStep + 1, 4) });
+  const nextStep = () => updateState({ currentStep: Math.min(state.currentStep + 1, 5) });
   const prevStep = () => updateState({ currentStep: Math.max(state.currentStep - 1, 1) });
-  const setStep = (step: number) => updateState({ currentStep: Math.max(1, Math.min(step, 4)) });
+  const setStep = (step: number) => updateState({ currentStep: Math.max(1, Math.min(step, 5)) });
 
   return (
     <BuilderContext.Provider value={{ state, updateState, nextStep, prevStep, setStep, isSaving, setIsSaving }}>

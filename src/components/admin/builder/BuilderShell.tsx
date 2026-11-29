@@ -6,6 +6,7 @@ import { StepIndicator } from "./StepIndicator";
 import { CodeAndDetailsStep } from "./steps/CodeAndDetailsStep";
 import { PreviewAndControlsStep } from "./steps/PreviewAndControlsStep";
 import { DocsAndSeoStep } from "./steps/DocsAndSeoStep";
+import { PromptStep } from "./steps/PromptStep";
 import { ReviewAndPublishStep } from "./steps/ReviewAndPublishStep";
 import { createComponent, saveDraftOrUpdate } from "@/lib/admin/components/mutations";
 import { getComponentDraft, discardComponentDraft } from "@/lib/admin/components/drafts";
@@ -130,6 +131,8 @@ export function BuilderShell({ existingIds }: { existingIds: Set<string> }) {
       case 3:
         return <DocsAndSeoStep />;
       case 4:
+        return <PromptStep />;
+      case 5:
         return <ReviewAndPublishStep />;
       default:
         return null;
@@ -202,7 +205,7 @@ export function BuilderShell({ existingIds }: { existingIds: Set<string> }) {
             </div>
           )}
 
-          {state.currentStep < 4 ? (
+          {state.currentStep < 5 ? (
             <button
               type="button"
               onClick={() => handleSaveDraft(true)}

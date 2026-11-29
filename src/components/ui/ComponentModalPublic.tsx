@@ -69,11 +69,11 @@ export function getComponentMotionDescription(comp: ComponentItem): string {
       !firstSentence.toLowerCase().includes("next.js") &&
       !firstSentence.toLowerCase().includes("figma")
     ) {
-      return `${firstSentence}—available as Next.js code and a copyable Figma component.`;
+      return `${firstSentence}—available as Next.js code, a Figma component, and an AI prompt.`;
     }
     return firstSentence.endsWith(".") ? firstSentence : `${firstSentence}.`;
   }
-  return `Interactive ${comp.title.toLowerCase()} with smooth state transitions—available as Next.js code and a copyable Figma component.`;
+  return `Interactive ${comp.title.toLowerCase()} with smooth state transitions—available as Next.js code, a Figma component, and an AI prompt.`;
 }
 
 export interface ComponentModalPublicProps {
@@ -741,15 +741,16 @@ export function ComponentModalPublic({
                         </button>
                       )}
 
-                      {/* Prompt */}
+                      {/* AI Prompt */}
                       {snippets.prompt && (
                         <button
                           type="button"
                           onClick={() => copyToClipboard(snippets.prompt, "prompt")}
+                          title="Copy detailed AI prompt to recreate this component"
                           className="w-full h-[54px] sm:h-[60px] rounded-[53px] border border-[#CBCED1] px-5 sm:px-6 flex items-center justify-between bg-white hover:bg-[#F7F9FB] active:scale-[0.99] transition-all cursor-pointer group shadow-2xs"
                         >
                           <span className="font-sans font-medium text-[16px] sm:text-[17.28px] text-[#3D3D3D]">
-                            Prompt
+                            AI Prompt
                           </span>
                           <div className="flex items-center gap-[10px]">
                             <span className="font-sans font-medium text-[16px] sm:text-[17.28px] text-[#B0B0B0]">|</span>
@@ -1037,11 +1038,12 @@ export function ComponentModalPublic({
                         {snippets.prompt && (
                           <button
                             type="button"
+                            title="Copy detailed AI prompt to recreate this component"
                             className="w-full h-[60px] rounded-[53px] border border-[#CBCED1] px-[24px] flex items-center justify-between bg-white hover:bg-[#F7F9FB] active:scale-[0.99] transition-all cursor-pointer group shadow-2xs"
                             onClick={() => copyToClipboard(snippets.prompt, "prompt")}
                           >
                             <span className="font-sans font-medium text-[17.28px] text-[#3D3D3D]">
-                              Prompt
+                              AI Prompt
                             </span>
                             <div className="flex items-center gap-[10px]">
                               <span className="font-sans font-medium text-[17.28px] text-[#B0B0B0]">|</span>

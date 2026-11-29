@@ -137,6 +137,16 @@ export function ReviewAndPublishStep() {
               <span className="text-[#1F2123] font-mono truncate max-w-[200px]">/components/{state.registry_id}</span>
             </div>
             <div className="flex justify-between items-center py-1 border-b border-gray-100">
+              <span className="text-[#7D7F82] font-medium">AI Prompt</span>
+              {state.snippets?.prompt?.trim() ? (
+                <span className="text-[#00963D] font-semibold">
+                  Ready ({state.snippets.prompt.trim().length} chars)
+                </span>
+              ) : (
+                <span className="text-amber-600 font-semibold">Not set (Step 4)</span>
+              )}
+            </div>
+            <div className="flex justify-between items-center py-1 border-b border-gray-100">
               <span className="text-[#7D7F82] font-medium">Figma Copy</span>
               <span className={state.snippets?.figma ? "text-[#00963D] font-semibold" : "text-[#7D7F82] font-medium"}>
                 {state.snippets?.figma ? "Ready (Native Payload)" : "Not attached"}

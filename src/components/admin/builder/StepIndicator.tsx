@@ -7,7 +7,8 @@ const STEPS = [
   { id: 1, label: "Code & Details" },
   { id: 2, label: "Preview & Controls" },
   { id: 3, label: "Docs & SEO" },
-  { id: 4, label: "Review & Publish" },
+  { id: 4, label: "AI Prompt" },
+  { id: 5, label: "Review & Publish" },
 ];
 
 export function StepIndicator() {

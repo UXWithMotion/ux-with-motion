@@ -5,12 +5,37 @@ import { getOfficialComponentSource } from "@/lib/registry/sources";
 
 export const dynamic = "force-dynamic";
 
-// In-memory cache for dynamic DB components (5-minute TTL)
+// In-memory cache for dynamic DB components & prompts (60s TTL so admin prompt edits surface quickly)
 const dbSourceCache = new Map<
   string,
   { registryId: string; sourceRevision: string; snippets: Record<string, string>; timestamp: number }
 >();
-const DB_CACHE_TTL_MS = 5 * 60 * 1000;
+const dbPromptCache = new Map<string, { prompt: string; timestamp: number }>();
+const DB_CACHE_TTL_MS = 60 * 1000;
+
+async function getDbPromptForSlug(registryId: string): Promise<string> {
+  const now = Date.now();
+  const cached = dbPromptCache.get(registryId);
+  if (cached && now - cached.timestamp < DB_CACHE_TTL_MS) {
+    return cached.prompt;
+  }
+
+  try {
+    const serviceClient = createServiceRoleClient();
+    const { data } = await serviceClient
+      .from("components")
+      .select("snippets")
+      .eq("registry_id", registryId)
+      .maybeSingle();
+
+    const promptText =
+      typeof data?.snippets?.prompt === "string" ? data.snippets.prompt.trim() : "";
+    dbPromptCache.set(registryId, { prompt: promptText, timestamp: now });
+    return promptText;
+  } catch {
+    return "";
+  }
+}
 
 export async function GET(
   request: Request,
@@ -53,6 +78,8 @@ export async function GET(
   const officialReact = officialSource?.snippets?.react?.trim() || "";
   const officialNextjs = officialSource?.snippets?.nextjs?.trim() || officialReact;
   if (officialSource && (officialReact || officialNextjs)) {
+    const dbPrompt = await getDbPromptForSlug(officialSource.registryId);
+    const officialPrompt = dbPrompt || officialSource.snippets?.prompt?.trim() || "";
     return NextResponse.json(
       {
         registryId: officialSource.registryId,
@@ -61,11 +88,12 @@ export async function GET(
           ...officialSource.snippets,
           react: officialReact,
           nextjs: officialNextjs,
+          ...(officialPrompt ? { prompt: officialPrompt } : {}),
         },
       },
       {
         headers: {
-          "Cache-Control": "private, max-age=3600, stale-while-revalidate=86400",
+          "Cache-Control": "private, max-age=60, stale-while-revalidate=300",
         },
       }
     );
