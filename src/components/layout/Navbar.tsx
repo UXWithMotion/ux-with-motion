@@ -11,6 +11,7 @@ import { IconWrapper } from "@/components/ui/IconWrapper";
 
 import { useRouter, usePathname } from "next/navigation";
 import { UserDropdown } from "@/components/layout/UserDropdown";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 
 
 export interface NavbarProps {
@@ -205,19 +206,10 @@ export function Navbar({
         <div className="flex-1 flex items-center justify-start min-w-0">
           <Link
             href="/"
-            className="flex items-center hover:opacity-90 transition-opacity"
+            className="flex items-center"
             aria-label="uxwithmotion — UX With Motion"
           >
-            <div className="relative w-[48.97px] h-[51px] shrink-0">
-              <Image
-                src="/icons/logo.svg"
-                alt="uxwithmotion — UX With Motion Logo"
-                width={49}
-                height={51}
-                priority
-                className="size-full object-contain"
-              />
-            </div>
+            <BrandLogo />
           </Link>
         </div>
 
@@ -340,19 +332,10 @@ export function Navbar({
         {/* Brand Logo */}
         <Link
           href="/"
-          className="flex items-center hover:opacity-90 transition-opacity"
+          className="flex items-center"
           aria-label="uxwithmotion — UX With Motion"
         >
-          <div className="relative w-[48.97px] h-[51px] shrink-0">
-            <Image
-              src="/icons/logo.svg"
-              alt="uxwithmotion — UX With Motion Logo"
-              width={49}
-              height={51}
-              priority
-              className="size-full object-contain"
-            />
-          </div>
+          <BrandLogo />
         </Link>
 
         {/* Mobile Navigation Actions */}
