@@ -68,22 +68,38 @@ function ProgressiveCardPreview({
   );
 }
 
-export type ComponentCategoryTab = "buttons" | "tabs" | "inputs" | "cards";
+export type ComponentCategoryTab = "buttons" | "tabs" | "inputs" | "cards" | "ai-chatbot";
 
 export const CATEGORY_TABS: { id: ComponentCategoryTab; label: string }[] = [
   { id: "buttons", label: "Buttons" },
   { id: "tabs", label: "Tabs" },
   { id: "inputs", label: "input fields" },
   { id: "cards", label: "cards" },
+  { id: "ai-chatbot", label: "AI Chatbot" },
 ];
 
-const INPUT_SLUGS = new Set([
+const VALID_CATEGORIES = new Set<string>(CATEGORY_TABS.map((t) => t.id));
+
+const AI_CHATBOT_SLUGS = new Set([
+  "ai-prompt-suggestions",
+  "ai-chat-message",
+  "ai-typing-indicator",
+  "ai-model-picker",
+  "ai-tool-call-card",
+  "ai-source-citations",
+  "ai-follow-up-questions",
+  "ai-code-block",
+  "ai-chat-sidebar",
+  "ai-voice-orb",
   "ai-composer",
-  "range-tab-slider",
-  "smooth-card-input",
-  "ai-search-toggle",
   "ai-reasoning-drawer",
   "ai-reasoning",
+  "ai-search-toggle",
+]);
+
+const INPUT_SLUGS = new Set([
+  "range-tab-slider",
+  "smooth-card-input",
   "expandable-search",
   "smooth-time-picker",
   "smooth-date-picker",
@@ -141,6 +157,7 @@ const BUTTON_SLUGS = new Set([
 
 export function getComponentCategory(comp: ComponentItem): ComponentCategoryTab {
   const slug = (comp.registry_id || comp.id || "").toLowerCase();
+  if (AI_CHATBOT_SLUGS.has(slug)) return "ai-chatbot";
   if (INPUT_SLUGS.has(slug)) return "inputs";
   if (TAB_SLUGS.has(slug)) return "tabs";
   if (CARD_SLUGS.has(slug)) return "cards";
@@ -148,6 +165,15 @@ export function getComponentCategory(comp: ComponentItem): ComponentCategoryTab 
 
   const title = (comp.title || "").toLowerCase();
   const tags = (comp.tags || []).map((t) => t.toLowerCase());
+
+  if (
+    slug.startsWith("ai-") ||
+    tags.includes("chat") ||
+    tags.includes("ai chat") ||
+    tags.includes("ai chatbot")
+  ) {
+    return "ai-chatbot";
+  }
 
   // Input fields (inputs, search, pickers, dropdowns, forms)
   if (
@@ -206,13 +232,13 @@ export function ComponentsExplorer({
 
   const categoryParam = searchParams?.get("category")?.toLowerCase() as ComponentCategoryTab | undefined;
   const initialCategory: ComponentCategoryTab | null =
-    categoryParam && ["buttons", "tabs", "inputs", "cards"].includes(categoryParam)
+    categoryParam && VALID_CATEGORIES.has(categoryParam)
       ? categoryParam
       : null;
   const [selectedCategory, setSelectedCategory] = useState<ComponentCategoryTab | null>(initialCategory);
 
   useEffect(() => {
-    if (categoryParam && ["buttons", "tabs", "inputs", "cards"].includes(categoryParam)) {
+    if (categoryParam && VALID_CATEGORIES.has(categoryParam)) {
       setSelectedCategory(categoryParam);
     } else if (!categoryParam) {
       setSelectedCategory(null);
