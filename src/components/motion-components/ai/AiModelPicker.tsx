@@ -23,7 +23,7 @@ import React, {
   type KeyboardEvent,
 } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { Brain, Check, ChevronDown, Feather, Gauge, Zap } from "lucide-react";
+import { Brain, Check, ChevronUp, Feather, Gauge, Zap } from "lucide-react";
 
 const cn = (...classes: Array<string | false | null | undefined>) =>
   classes.filter(Boolean).join(" ");
@@ -221,7 +221,7 @@ const ICONS: Record<AiModelIcon, typeof Zap> = {
   feather: Feather,
 };
 
-/** 32px neutral icon tile, 8px squircle. */
+/** 28px neutral icon tile, 8px squircle. */
 function IconTile({ icon }: { icon: AiModelIcon }) {
   const Icon = ICONS[icon];
   const { ref: tileRef, style: tileStyle } = useSquircle<HTMLSpanElement>(8);
@@ -229,9 +229,9 @@ function IconTile({ icon }: { icon: AiModelIcon }) {
     <span
       ref={tileRef}
       style={tileStyle}
-      className="relative grid size-[32px] shrink-0 place-items-center bg-[#f5f6f7]"
+      className="relative grid size-[28px] shrink-0 place-items-center bg-[#f5f6f7]"
     >
-      <Icon className="size-[16px] text-[#1f2123]" strokeWidth={2} />
+      <Icon className="size-[14px] text-[#1f2123]" strokeWidth={2} />
     </span>
   );
 }
@@ -243,7 +243,7 @@ function Badge({ label }: { label: string }) {
     <span
       ref={badgeRef}
       style={badgeStyle}
-      className="inline-flex h-[20px] shrink-0 items-center px-[8px] text-[11px] font-medium leading-none bg-[#f1f3f6] text-[#62646a]"
+      className="inline-flex h-[18px] shrink-0 items-center px-[6px] text-[10.5px] font-medium leading-none bg-[#f1f3f6] text-[#62646a]"
     >
       {label}
     </span>
@@ -283,7 +283,7 @@ function ModelRow({
       onMouseEnter={() => onHover(index)}
       onClick={() => onChoose(model)}
       style={rowStyle}
-      className="relative flex cursor-pointer items-center gap-[12px] px-[16px] py-[10px]"
+      className="relative flex cursor-pointer items-center gap-[10px] px-[12px] py-[8px]"
     >
       <span
         aria-hidden
@@ -293,17 +293,17 @@ function ModelRow({
         )}
       />
       <IconTile icon={model.icon ?? "zap"} />
-      <span className="relative flex min-w-0 flex-1 flex-col gap-[2px]">
+      <span className="relative flex min-w-0 flex-1 flex-col gap-[1px]">
         <span
           className={cn(
-            "flex items-center gap-[8px] text-[16px] font-medium leading-[1.2] transition-colors duration-[220ms]",
+            "flex items-center gap-[6px] text-[14px] font-medium leading-[1.2] transition-colors duration-[220ms]",
             active || selected ? "text-[#1f2123]" : "text-[#505253]"
           )}
         >
           <span className="truncate">{model.name}</span>
           {model.badge && <Badge label={model.badge} />}
         </span>
-        <span className="truncate text-[12px] font-medium leading-[16px] text-[#62646a]">
+        <span className="truncate text-[11.5px] font-medium leading-[15px] text-[#62646a]">
           {model.description}
         </span>
       </span>
@@ -343,7 +343,7 @@ function ThinkingRow({
       aria-checked={checked}
       onClick={onToggle}
       style={rowStyle}
-      className="group relative flex w-full cursor-pointer items-center justify-between gap-[12px] px-[16px] py-[10px] text-left focus-visible:outline-none"
+      className="group relative flex w-full cursor-pointer items-center justify-between gap-[10px] px-[12px] py-[8px] text-left focus-visible:outline-none"
     >
       <span
         aria-hidden
@@ -355,11 +355,11 @@ function ThinkingRow({
         width={1.5}
         className="stroke-transparent group-focus-visible:stroke-[#1f2123]"
       />
-      <span className="relative flex min-w-0 flex-col gap-[2px]">
-        <span className="text-[16px] font-medium leading-[1.2] text-[#1f2123]">
+      <span className="relative flex min-w-0 flex-col gap-[1px]">
+        <span className="text-[14px] font-medium leading-[1.2] text-[#1f2123]">
           Extended thinking
         </span>
-        <span className="text-[12px] font-medium leading-[16px] text-[#62646a]">
+        <span className="text-[11.5px] font-medium leading-[15px] text-[#62646a]">
           Reason step by step before answering
         </span>
       </span>
@@ -406,7 +406,7 @@ export function AiModelPicker({
     [triggerSquircleRef]
   );
 
-  const { ref: panelRef, box: panelBox, style: panelStyle } = useSquircle<HTMLDivElement>(16);
+  const { ref: panelRef, style: panelStyle } = useSquircle<HTMLDivElement>(16);
 
   const [open, setOpen] = useState(defaultOpen);
   const [selectedId, setSelectedId] = useState(defaultModel ?? list[0].id);
@@ -495,78 +495,37 @@ export function AiModelPicker({
         ref={rootRef}
         onKeyDown={onKeyDown}
         className={cn(
-          "relative inline-flex flex-col items-start font-['Plus_Jakarta_Sans',sans-serif] tracking-normal text-[#1f2123]",
+          "relative flex w-full max-w-[300px] flex-col items-center font-['Plus_Jakarta_Sans',sans-serif] tracking-normal text-[#1f2123]",
           className
         )}
       >
-        <motion.button
-          ref={setTriggerNode}
-          type="button"
-          onClick={() => setMenuOpen(!open)}
-          aria-haspopup="listbox"
-          aria-expanded={open}
-          aria-controls={listId}
-          aria-activedescendant={open && hovered >= 0 ? `${listId}-${hovered}` : undefined}
-          whileTap={{ scale: 0.94 }}
-          transition={{ type: "spring", stiffness: 420, damping: 30 }}
-          style={triggerStyle}
-          className={cn(
-            "group relative flex h-[36px] cursor-pointer items-center gap-[8px] px-[10px] text-[13px] font-medium leading-[19.5px] text-[#333] transition-colors duration-200 focus-visible:outline-none",
-            open ? "bg-[#f1f3f6]" : "hover:bg-[#f1f3f6]"
-          )}
-        >
-          <SquircleStroke
-            box={triggerBox}
-            radius={8}
-            width={1.5}
-            className="stroke-transparent group-focus-visible:stroke-[#1f2123]"
-          />
-          <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span
-              key={selected.id}
-              initial={{ opacity: 0, y: 12, filter: "blur(5px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, y: -12, filter: "blur(5px)" }}
-              transition={{ duration: 0.48, ease: EASE }}
-              className="flex items-center gap-[8px] whitespace-nowrap"
-            >
-              <SelectedIcon className="size-[16px] text-[#62646a]" strokeWidth={2} />
-              {selected.name}
-              {thinking && showThinkingToggle && (
-                <span className="text-[12px] font-medium leading-[16px] text-[#62646a]">
-                  · Thinking
-                </span>
-              )}
-            </motion.span>
-          </AnimatePresence>
-          <motion.span
-            animate={{ rotate: open ? 180 : 0 }}
-            transition={{ type: "spring", stiffness: 420, damping: 30 }}
-            className="grid"
-          >
-            <ChevronDown className="size-[16px] text-[#62646a]" strokeWidth={2.2} />
-          </motion.span>
-        </motion.button>
-
-        <AnimatePresence>
+        <AnimatePresence initial={false}>
           {open && (
             <motion.div
               key="model-popover"
-              initial={{ opacity: 0, scale: 0.96, y: -6, filter: "blur(6px)" }}
-              animate={{ opacity: 1, scale: 1, y: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, scale: 0.97, y: -4, filter: "blur(4px)" }}
-              transition={{ duration: 0.28, ease: EASE }}
-              style={{ transformOrigin: "top left" }}
-              className="absolute left-0 top-[44px] z-50 w-[340px] max-w-[calc(100vw-32px)]"
+              initial={{ height: 0, opacity: 0, marginBottom: 0 }}
+              animate={{ height: "auto", opacity: 1, marginBottom: 8 }}
+              exit={{ height: 0, opacity: 0, marginBottom: 0 }}
+              transition={{
+                height: { duration: 0.3, ease: EASE },
+                marginBottom: { duration: 0.3, ease: EASE },
+                opacity: { duration: 0.22, ease: EASE },
+              }}
+              className="w-full max-w-[300px] overflow-hidden"
             >
-              {/* Unclipped wrapper carries the lift; the panel itself is clipped */}
-              <div style={{ filter: "drop-shadow(0 16px 24px rgba(16,24,40,0.10))" }}>
+              <motion.div
+                initial={{ scale: 0.96, y: 6, filter: "blur(6px)" }}
+                animate={{ scale: 1, y: 0, filter: "blur(0px)" }}
+                exit={{ scale: 0.97, y: 4, filter: "blur(4px)" }}
+                transition={{ duration: 0.28, ease: EASE }}
+                style={{ transformOrigin: "bottom center" }}
+                className="w-full"
+              >
                 <div
                   ref={panelRef}
                   style={panelStyle}
-                  className="relative bg-white p-[12px]"
+                  className="relative bg-white p-[8px]"
                 >
-                  <SquircleStroke box={panelBox} radius={16} className="stroke-[#d8dee9]" />
                   <ul
                     id={listId}
                     role="listbox"
@@ -590,15 +549,65 @@ export function AiModelPicker({
 
                   {showThinkingToggle && (
                     <>
-                      <div aria-hidden className="relative mx-[16px] my-[8px] h-px bg-[#eef1f4]" />
+                      <div aria-hidden className="relative mx-[12px] my-[4px] h-px bg-[#eef1f4]" />
                       <ThinkingRow checked={thinking} onToggle={toggleThinking} />
                     </>
                   )}
                 </div>
-              </div>
+              </motion.div>
             </motion.div>
           )}
         </AnimatePresence>
+
+        <motion.button
+          layout="position"
+          ref={setTriggerNode}
+          type="button"
+          onClick={() => setMenuOpen(!open)}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-controls={listId}
+          aria-activedescendant={open && hovered >= 0 ? `${listId}-${hovered}` : undefined}
+          whileTap={{ scale: 0.94 }}
+          transition={{ type: "spring", stiffness: 420, damping: 30 }}
+          style={triggerStyle}
+          className={cn(
+            "group relative flex h-[34px] cursor-pointer items-center gap-[6px] px-[10px] text-[13px] font-medium leading-[18px] text-[#333] transition-colors duration-200 focus-visible:outline-none",
+            open ? "bg-[#f1f3f6]" : "hover:bg-[#f1f3f6]"
+          )}
+        >
+          <SquircleStroke
+            box={triggerBox}
+            radius={8}
+            width={1.5}
+            className="stroke-transparent group-focus-visible:stroke-[#1f2123]"
+          />
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span
+              key={selected.id}
+              initial={{ opacity: 0, y: 12, filter: "blur(5px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              exit={{ opacity: 0, y: -12, filter: "blur(5px)" }}
+              transition={{ duration: 0.48, ease: EASE }}
+              className="flex items-center gap-[6px] whitespace-nowrap"
+            >
+              <SelectedIcon className="size-[15px] text-[#62646a]" strokeWidth={2} />
+              {selected.name}
+              {thinking && showThinkingToggle && (
+                <span className="text-[12px] font-medium leading-[16px] text-[#62646a]">
+                  · Thinking
+                </span>
+              )}
+            </motion.span>
+          </AnimatePresence>
+          <motion.span
+            animate={{ rotate: open ? 180 : 0 }}
+            transition={{ type: "spring", stiffness: 420, damping: 30 }}
+            className="grid"
+          >
+            <ChevronUp className="size-[15px] text-[#62646a]" strokeWidth={2.2} />
+          </motion.span>
+        </motion.button>
       </div>
     </MotionConfig>
   );
