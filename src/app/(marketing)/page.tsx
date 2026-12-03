@@ -2,6 +2,7 @@ import React from "react";
 import { Hero } from "@/components/landing/Hero";
 import { FeaturedComponents } from "@/components/landing/FeaturedComponents";
 import { BentoSection } from "@/components/landing/BentoSection";
+import { FaqSection } from "@/components/landing/FaqSection";
 // import { ComponentPickerSection } from "@/components/landing/ComponentPickerSection";
 import { PreFooterCallout } from "@/components/landing/PreFooterCallout";
 import { getPublicCatalogComponents } from "@/lib/admin/components/queries";
@@ -24,7 +25,10 @@ export default async function HomePage() {
       {/* 3. Bento Grid / Button Showcase Section (Crafted button components) */}
       <BentoSection />
 
-      {/* 4. Pre-Footer Callout Section */}
+      {/* 4. Frequently Asked Questions */}
+      <FaqSection />
+
+      {/* 5. Pre-Footer Callout Section */}
       <PreFooterCallout />
     </div>
   );
