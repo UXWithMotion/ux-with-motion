@@ -10,6 +10,7 @@ export interface FooterLinkItem {
 const FEATURE_LINKS: FooterLinkItem[] = [
   { label: "About", href: "/about" },
   { label: "Components", href: "/components" },
+  { label: "Design system", href: "/design-system" },
   // { label: "Pricing", href: "/pricing" },
   { label: "Contact us", href: "/contact" },
 ];

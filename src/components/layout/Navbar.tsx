@@ -21,6 +21,11 @@ export interface NavbarProps {
   onSearchSubmit?: (query: string) => void;
 }
 
+const NAV_LINKS = [
+  { label: "Design system", href: "/design-system" },
+  { label: "Components", href: "/components" },
+];
+
 export function Navbar({
   variant = "logged-out",
   userName = "User",
@@ -203,7 +208,10 @@ export function Navbar({
       {/* Desktop & Tablet Navigation */}
       <div className="hidden md:flex items-center justify-between w-full px-6 lg:px-[70px] py-[7px] min-h-[65px]">
         {/* Left: Brand Logo */}
-        <div className="flex-1 flex items-center justify-start min-w-0">
+        <div
+          className={`flex-1 flex items-center justify-start transition-[min-width] duration-300 ease-in-out ${isSearchFocused ? "min-w-0" : "min-w-[49px]"
+            }`}
+        >
           <Link
             href="/"
             className="flex items-center"
@@ -302,20 +310,33 @@ export function Navbar({
           </AnimatePresence>
         </div>
 
-        {/* Right: Navigation & CTA / Account */}
-        <div className="flex-1 flex items-center justify-end gap-[32px] min-w-0">
-          <Link
-            href="/components"
-            className="font-sans font-medium text-[16px] text-black hover:text-[#7D7F82] transition-colors leading-[1.2] whitespace-nowrap"
-          >
-            Components
-          </Link>
+        {/* Right: Navigation & CTA / Account. The idle min-width keeps the search field off the links on narrow screens. */}
+        <div
+          className={`flex-1 flex items-center justify-end gap-5 lg:gap-[32px] transition-[min-width] duration-300 ease-in-out ${isSearchFocused ? "min-w-0" : "min-w-[360px] lg:min-w-[384px]"
+            }`}
+        >
+          {NAV_LINKS.map((link) => {
+            const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`);
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={isActive ? "page" : undefined}
+                className={`font-sans font-medium text-[16px] text-black hover:text-[#7D7F82] transition-colors leading-[1.2] whitespace-nowrap border-b-2 pt-[6px] pb-1 ${
+                  isActive ? "border-current" : "border-transparent"
+                }`}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
 
           {authVariant === "logged-out" ? (
             <Button
               variant="primary"
               size="md"
               href="/login"
+              className="shrink-0 whitespace-nowrap"
             >
               Sign up
             </Button>
@@ -516,13 +537,17 @@ export function Navbar({
             className="md:hidden overflow-hidden bg-white border-t border-[#E7E7E7] shadow-lg"
           >
             <div className="flex flex-col p-6 gap-4">
-              <Link
-                href="/components"
-                onClick={() => setMobileMenuOpen(false)}
-                className="font-sans font-medium text-[18px] text-black hover:text-[#7D7F82] py-2 border-b border-[#F7F9FB]"
-              >
-                Components
-              </Link>
+              {NAV_LINKS.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  aria-current={pathname === link.href ? "page" : undefined}
+                  className="font-sans font-medium text-[18px] text-black hover:text-[#7D7F82] py-2 border-b border-[#F7F9FB]"
+                >
+                  {link.label}
+                </Link>
+              ))}
               {/* Mobile Pricing link temporarily disabled */}
               <div className="pt-2">
                 {authVariant === "logged-out" && (
