@@ -16,13 +16,13 @@ export type ThemeState = {
 };
 
 export const DEFAULT_THEME: ThemeState = {
-  accent: "#3e63dd",
+  accent: "#e87d02",
   gray: "#898b8e",
   background: LIGHT_BACKGROUND,
   font: "jakarta",
   radius: "medium",
   appearance: "light",
-  accentOnComponents: false,
+  accentOnComponents: true,
 };
 
 /** `variable` is the next/font variable set on the page; `family` is what gets exported. */

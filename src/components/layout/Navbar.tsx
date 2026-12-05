@@ -190,7 +190,8 @@ export function Navbar({
       }}
       animate={(isVisible || mobileMenuOpen || mobileSearchOpen || isSearchFocused) ? "visible" : "hidden"}
       transition={{ duration: 0.35, ease: "easeInOut" }}
-      className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md border-b border-[#E7E7E7]/60"
+      data-site-chrome
+      className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md border-b border-[#E7E7E7]/60 dark:bg-(--site-bg)/95 dark:border-(--site-gray-5)/60"
     >
       {/* Search Overlay */}
       <AnimatePresence>
@@ -247,12 +248,12 @@ export function Navbar({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.2 }}
-                className="absolute top-[calc(100%+12px)] left-0 w-full bg-white border border-[#E7E7E7] rounded-[16px] shadow-[0_8px_30px_rgb(0,0,0,0.08)] p-4 z-50 flex flex-col gap-4"
+                className="absolute top-[calc(100%+12px)] left-0 w-full bg-white border border-[#E7E7E7] rounded-[16px] shadow-[0_8px_30px_rgb(0,0,0,0.08)] p-4 z-50 flex flex-col gap-4 dark:bg-(--site-gray-2) dark:border-(--site-gray-5)"
               >
                 <div className="flex flex-col gap-6">
                   {/* Type of component section */}
                   <div>
-                    <h4 className="font-sans font-medium text-[12px] text-[#7D7F82] mb-3 uppercase tracking-wider px-3">
+                    <h4 className="font-sans font-medium text-[12px] text-[#7D7F82] mb-3 uppercase tracking-wider px-3 dark:text-(--site-gray-10)">
                       Type of component
                     </h4>
                     <div className="flex flex-wrap gap-2 px-3">
@@ -265,7 +266,7 @@ export function Navbar({
                             setIsSearchFocused(false);
                             handleSearchSubmit(undefined, type);
                           }}
-                          className="px-4 py-2 bg-white hover:bg-[#F7F9FB] border border-[#DEE1E4] rounded-[100px] font-sans text-[14px] text-black transition-colors"
+                          className="px-4 py-2 bg-white hover:bg-[#F7F9FB] border border-[#DEE1E4] rounded-[100px] font-sans text-[14px] text-black transition-colors dark:bg-(--site-gray-2) dark:hover:bg-(--site-gray-4) dark:border-(--site-gray-5) dark:text-(--site-gray-12)"
                         >
                           {type}
                         </button>
@@ -275,7 +276,7 @@ export function Navbar({
 
                   {/* Suggestions section */}
                   <div>
-                    <h4 className="font-sans font-medium text-[12px] text-[#7D7F82] mb-2 uppercase tracking-wider px-3">
+                    <h4 className="font-sans font-medium text-[12px] text-[#7D7F82] mb-2 uppercase tracking-wider px-3 dark:text-(--site-gray-10)">
                       Suggestions
                     </h4>
                     <div className="flex flex-col gap-1">
@@ -288,16 +289,16 @@ export function Navbar({
                             setIsSearchFocused(false);
                             handleSearchSubmit(undefined, item);
                           }}
-                          className="flex items-center gap-3 px-3 py-2.5 hover:bg-[#F7F9FB] rounded-xl text-left transition-colors"
+                          className="flex items-center gap-3 px-3 py-2.5 hover:bg-[#F7F9FB] rounded-xl text-left transition-colors dark:hover:bg-(--site-gray-4)"
                         >
                           <Image
                             src="/icons/search-mobile.svg"
                             alt="Search"
                             width={16}
                             height={16}
-                            className="opacity-50"
+                            className="opacity-50 dark:brightness-0 dark:invert"
                           />
-                          <span className="font-sans font-medium text-[14px] text-black">
+                          <span className="font-sans font-medium text-[14px] text-black dark:text-(--site-gray-12)">
                             {item}
                           </span>
                         </button>
@@ -322,7 +323,7 @@ export function Navbar({
                 key={link.href}
                 href={link.href}
                 aria-current={isActive ? "page" : undefined}
-                className={`font-sans font-medium text-[16px] text-black hover:text-[#7D7F82] transition-colors leading-[1.2] whitespace-nowrap border-b-2 pt-[6px] pb-1 ${
+                className={`font-sans font-medium text-[16px] text-black hover:text-[#7D7F82] dark:text-(--site-gray-12) dark:hover:text-(--site-gray-10) transition-colors leading-[1.2] whitespace-nowrap border-b-2 pt-[6px] pb-1 ${
                   isActive ? "border-current" : "border-transparent"
                 }`}
               >
@@ -375,7 +376,7 @@ export function Navbar({
               alt="Search"
               width={24}
               height={24}
-              className="size-[24px]"
+              className="size-[24px] dark:brightness-0 dark:invert"
             />
           </IconWrapper>
 
@@ -393,7 +394,7 @@ export function Navbar({
               alt="Menu"
               width={24}
               height={24}
-              className="size-[24px]"
+              className="size-[24px] dark:brightness-0 dark:invert"
             />
           </IconWrapper>
 
@@ -445,7 +446,7 @@ export function Navbar({
                 <button
                   type="button"
                   onClick={() => setMobileSearchOpen(false)}
-                  className="shrink-0 size-[44px] rounded-full bg-white text-[#454545] hover:text-black flex items-center justify-center shadow-sm cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1566E5]"
+                  className="shrink-0 size-[44px] rounded-full bg-white text-[#454545] hover:text-black dark:bg-(--site-gray-2) dark:text-(--site-gray-11) dark:hover:text-(--site-gray-12) flex items-center justify-center shadow-sm cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1566E5]"
                   aria-label="Close search"
                 >
                   <X size={20} />
@@ -453,10 +454,10 @@ export function Navbar({
               </div>
 
               {/* Suggestions Box */}
-              <div className="bg-white w-full rounded-[24px] p-[20px] shadow-sm flex flex-col gap-[20px] max-h-[80vh] overflow-y-auto">
+              <div className="bg-white dark:bg-(--site-gray-2) w-full rounded-[24px] p-[20px] shadow-sm flex flex-col gap-[20px] max-h-[80vh] overflow-y-auto">
                 {/* Type of Component */}
                 <div className="flex flex-col gap-[10px]">
-                  <h2 className="font-sans font-medium text-[12px] uppercase text-[#7D7F82] tracking-[0.6px]">
+                  <h2 className="font-sans font-medium text-[12px] uppercase text-[#7D7F82] dark:text-(--site-gray-10) tracking-[0.6px]">
                     Type of Component
                   </h2>
                   <div className="flex flex-wrap gap-[8px]">
@@ -471,16 +472,16 @@ export function Navbar({
                       <button
                         key={i}
                         type="button"
-                        className="flex items-center gap-[7px] h-[34px] px-[13px] rounded-full bg-black/5 cursor-pointer hover:bg-black/10 transition-colors"
+                        className="flex items-center gap-[7px] h-[34px] px-[13px] rounded-full bg-black/5 cursor-pointer hover:bg-black/10 dark:bg-white/5 dark:hover:bg-white/10 transition-colors"
                         onClick={() => {
                           setSearchQuery(tag.label);
                           handleSearchSubmit(undefined, tag.label);
                         }}
                       >
-                        <span className="font-sans font-medium text-[12px] text-[#3C3B37]">
+                        <span className="font-sans font-medium text-[12px] text-[#3C3B37] dark:text-(--site-gray-12)">
                           {tag.label}
                         </span>
-                        <span className="font-mono font-medium text-[11px] text-[#85847E] uppercase tracking-[0.66px]">
+                        <span className="font-mono font-medium text-[11px] text-[#85847E] dark:text-(--site-gray-10) uppercase tracking-[0.66px]">
                           {tag.count}
                         </span>
                       </button>
@@ -490,7 +491,7 @@ export function Navbar({
 
                 {/* Suggestions List */}
                 <div className="flex flex-col gap-[8px]">
-                  <h2 className="font-sans font-medium text-[12px] uppercase text-[#7D7F82] tracking-[0.6px] px-[12px]">
+                  <h2 className="font-sans font-medium text-[12px] uppercase text-[#7D7F82] dark:text-(--site-gray-10) tracking-[0.6px] px-[12px]">
                     Suggestions
                   </h2>
                   <div className="flex flex-col">
@@ -503,16 +504,16 @@ export function Navbar({
                             setSearchQuery(sugg);
                             handleSearchSubmit(undefined, sugg);
                           }}
-                          className="flex items-center gap-[12px] px-[12px] py-[10px] rounded-[12px] hover:bg-black/5 transition-colors text-left"
+                          className="flex items-center gap-[12px] px-[12px] py-[10px] rounded-[12px] hover:bg-black/5 dark:hover:bg-white/5 transition-colors text-left"
                         >
                           <Image
                             src="/icons/search.svg"
                             alt="Search"
                             width={16}
                             height={16}
-                            className="opacity-50"
+                            className="opacity-50 dark:brightness-0 dark:invert"
                           />
-                          <span className="font-sans font-medium text-[14px] text-black">
+                          <span className="font-sans font-medium text-[14px] text-black dark:text-(--site-gray-12)">
                             {sugg}
                           </span>
                         </button>
@@ -534,7 +535,7 @@ export function Navbar({
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="md:hidden overflow-hidden bg-white border-t border-[#E7E7E7] shadow-lg"
+            className="md:hidden overflow-hidden bg-white border-t border-[#E7E7E7] shadow-lg dark:bg-(--site-bg) dark:border-(--site-gray-5)"
           >
             <div className="flex flex-col p-6 gap-4">
               {NAV_LINKS.map((link) => (
@@ -543,7 +544,7 @@ export function Navbar({
                   href={link.href}
                   onClick={() => setMobileMenuOpen(false)}
                   aria-current={pathname === link.href ? "page" : undefined}
-                  className="font-sans font-medium text-[18px] text-black hover:text-[#7D7F82] py-2 border-b border-[#F7F9FB]"
+                  className="font-sans font-medium text-[18px] text-black hover:text-[#7D7F82] py-2 border-b border-[#F7F9FB] dark:text-(--site-gray-12) dark:hover:text-(--site-gray-10) dark:border-(--site-gray-3)"
                 >
                   {link.label}
                 </Link>

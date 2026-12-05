@@ -61,25 +61,25 @@ export function UserDropdown({ userName, userEmail }: UserDropdownProps) {
     <div className="relative" ref={dropdownRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center justify-center size-[43px] rounded-full overflow-hidden border border-[#DEE1E4] shrink-0 bg-[#EEF1F4] hover:bg-[#E2E6EB] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1566E5]"
+        className="flex items-center justify-center size-[43px] rounded-full overflow-hidden border border-[#DEE1E4] shrink-0 bg-[#EEF1F4] hover:bg-[#E2E6EB] dark:border-(--site-gray-5) dark:bg-(--site-gray-3) dark:hover:bg-(--site-gray-4) transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1566E5]"
         aria-expanded={isOpen}
         aria-haspopup="true"
         aria-label="User menu"
       >
-        <User className="size-5 text-[#454545]" />
+        <User className="size-5 text-[#454545] dark:text-(--site-gray-11)" />
       </button>
 
       {isOpen && (
         <div 
-          className="absolute right-0 top-[calc(100%+8px)] w-[240px] bg-[#FBFCFD] border border-[#DEE1E4] rounded-xl shadow-[0_4px_24px_rgba(0,0,0,0.06)] py-2 z-50 flex flex-col"
+          className="absolute right-0 top-[calc(100%+8px)] w-[240px] bg-[#FBFCFD] border border-[#DEE1E4] dark:bg-(--site-gray-2) dark:border-(--site-gray-5) rounded-xl shadow-[0_4px_24px_rgba(0,0,0,0.06)] py-2 z-50 flex flex-col"
           role="menu"
         >
           {/* User Info */}
-          <div className="px-4 py-3 flex flex-col gap-0.5 border-b border-[#F6F6F6]">
-            <span className="font-sans font-medium text-[14px] text-[#454545] truncate">
+          <div className="px-4 py-3 flex flex-col gap-0.5 border-b border-[#F6F6F6] dark:border-(--site-gray-4)">
+            <span className="font-sans font-medium text-[14px] text-[#454545] dark:text-(--site-gray-12) truncate">
               {userName}
             </span>
-            <span className="font-sans text-[12px] text-[#7D7F82] truncate">
+            <span className="font-sans text-[12px] text-[#7D7F82] dark:text-(--site-gray-10) truncate">
               {userEmail}
             </span>
           </div>
@@ -89,21 +89,21 @@ export function UserDropdown({ userName, userEmail }: UserDropdownProps) {
             <Link
               href="/profile"
               onClick={() => setIsOpen(false)}
-              className="flex items-center w-full px-4 py-2 text-left font-sans text-[14px] text-[#454545] hover:bg-[#F6F6F6] hover:text-black transition-colors focus-visible:bg-[#F6F6F6] focus-visible:outline-none"
+              className="flex items-center w-full px-4 py-2 text-left font-sans text-[14px] text-[#454545] hover:bg-[#F6F6F6] hover:text-black dark:text-(--site-gray-11) dark:hover:bg-(--site-gray-4) dark:hover:text-(--site-gray-12) dark:focus-visible:bg-(--site-gray-4) transition-colors focus-visible:bg-[#F6F6F6] focus-visible:outline-none"
               role="menuitem"
             >
               Profile
             </Link>
           </div>
 
-          <div className="h-px w-full bg-[#F6F6F6]" role="separator" />
+          <div className="h-px w-full bg-[#F6F6F6] dark:bg-(--site-gray-4)" role="separator" />
 
           {/* Actions */}
           <div className="py-1">
             <button
               onClick={handleLogout}
               disabled={isLoggingOut}
-              className="flex items-center w-full px-4 py-2 text-left font-sans text-[14px] text-[#454545] hover:bg-[#F6F6F6] hover:text-black transition-colors disabled:opacity-60 focus-visible:bg-[#F6F6F6] focus-visible:outline-none"
+              className="flex items-center w-full px-4 py-2 text-left font-sans text-[14px] text-[#454545] hover:bg-[#F6F6F6] hover:text-black dark:text-(--site-gray-11) dark:hover:bg-(--site-gray-4) dark:hover:text-(--site-gray-12) dark:focus-visible:bg-(--site-gray-4) transition-colors disabled:opacity-60 focus-visible:bg-[#F6F6F6] focus-visible:outline-none"
               role="menuitem"
             >
               {isLoggingOut ? "Signing out..." : "Sign out"}

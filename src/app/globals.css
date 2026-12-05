@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* `dark:` follows data-theme on <html>, not the OS setting. Only the design system page sets it,
+   while its Light/Dark switch is on Dark, so every other page keeps its light design. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /* Tailwind CSS v4 @theme directive; the standard CSS language service does not know it. */
 /* css-lsp-disable-next-line */
 @theme {
@@ -61,6 +65,23 @@
 :root {
   --background: #FBFCFD;
   --foreground: #454545;
+}
+
+/* The navbar and footer in dark. The design system page writes --site-bg and --site-gray-1…12
+   from its live theme, so they match the components under them; a light step N maps to dark step N. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: var(--site-bg);
+  --foreground: var(--site-gray-11);
+}
+
+/* Glide the chrome along with the page's 380ms token cross-fade. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theming="smooth"] :is([data-site-chrome], [data-site-chrome] *) {
+    transition-property: color, background-color, border-color, fill, stroke, filter;
+    transition-duration: 380ms;
+    transition-timing-function: cubic-bezier(.4, 0, .2, 1);
+  }
 }
 
 body {

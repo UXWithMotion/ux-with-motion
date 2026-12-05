@@ -24,11 +24,11 @@ const UPCOMING_ITEMS: FooterLinkItem[] = [
 
 export function Footer() {
   return (
-    <footer className="w-full bg-background pt-12">
+    <footer data-site-chrome className="w-full bg-background pt-12">
       {/* Desktop & Tablet Footer */}
       <div className="hidden md:flex flex-col w-full">
         {/* Figma Node 1023:3313 */}
-        <div className="bg-[#F7F9FB] border border-[#DEE1E4] rounded-tl-[64px] rounded-tr-[64px] py-[40px] px-6 lg:px-12 overflow-clip">
+        <div className="bg-[#F7F9FB] border border-[#DEE1E4] dark:bg-(--site-gray-2) dark:border-(--site-gray-5) rounded-tl-[64px] rounded-tr-[64px] py-[40px] px-6 lg:px-12 overflow-clip">
           <div className="flex flex-col items-end w-full max-w-[1290.52px] mx-auto">
             <div className="flex items-center justify-between w-full">
               {/* Brand Artwork Composition */}
@@ -38,21 +38,21 @@ export function Footer() {
                   alt="uxwithmotion — UX With Motion"
                   fill
                   priority
-                  className="object-contain object-left-top"
+                  className="object-contain object-left-top dark:invert dark:hue-rotate-180"
                 />
               </div>
 
               {/* Features Column */}
               <div className="flex flex-col gap-[32px] shrink-0 w-[100px]">
-                <h3 className="font-sans font-bold text-[20px] text-[#454545] leading-[1.2]">
+                <h3 className="font-sans font-bold text-[20px] text-[#454545] dark:text-(--site-gray-12) leading-[1.2]">
                   Features
                 </h3>
-                <ul className="flex flex-col gap-[32px] list-none p-0 m-0 font-sans font-medium text-[16px] text-[#454545] whitespace-nowrap">
+                <ul className="flex flex-col gap-[32px] list-none p-0 m-0 font-sans font-medium text-[16px] text-[#454545] dark:text-(--site-gray-11) whitespace-nowrap">
                   {FEATURE_LINKS.map((link) => (
                     <li key={link.label}>
                       <Link
                         href={link.href || "#"}
-                        className="hover:text-[#7D7F82] transition-colors leading-[1.2]"
+                        className="hover:text-[#7D7F82] dark:hover:text-(--site-gray-10) transition-colors leading-[1.2]"
                       >
                         {link.label}
                       </Link>
@@ -76,13 +76,13 @@ export function Footer() {
 
         {/* Bottom Row: Instagram & Copyright */}
         <div className="flex items-center justify-between h-[80px] px-[49px]">
-          <div className="flex items-center gap-6 font-sans text-[14px] text-[#454545]">
+          <div className="flex items-center gap-6 font-sans text-[14px] text-[#454545] dark:text-(--site-gray-11)">
             <span>© {new Date().getFullYear()} uxwithmotion (UX With Motion) • </span>
-            <Link href="/privacy" className="hover:text-black transition-colors underline">
+            <Link href="/privacy" className="hover:text-black dark:hover:text-(--site-gray-12) transition-colors underline">
               Privacy Policy
             </Link>
             <span> • </span>
-            <Link href="/terms" className="hover:text-black transition-colors underline">
+            <Link href="/terms" className="hover:text-black dark:hover:text-(--site-gray-12) transition-colors underline">
               Terms & Conditions
             </Link>
           </div>
@@ -91,7 +91,7 @@ export function Footer() {
             href="https://instagram.com/uxwithmotion"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-3 group text-[#454545] hover:text-[#4FBE6B] transition-colors"
+            className="flex items-center gap-3 group text-[#454545] dark:text-(--site-gray-11) hover:text-[#4FBE6B] transition-colors"
             aria-label="Instagram @uxwithmotion"
           >
             <div className="relative size-[35px] shrink-0 transition-transform group-hover:scale-105">
@@ -111,7 +111,7 @@ export function Footer() {
       </div>
 
       {/* Mobile Footer (Figma Node 1023:3451) */}
-      <div className="block md:hidden w-full bg-[#F7F9FB] rounded-tl-[36px] rounded-tr-[36px] pt-[56px] overflow-hidden border-t border-[#DEE1E4]">
+      <div className="block md:hidden w-full bg-[#F7F9FB] rounded-tl-[36px] rounded-tr-[36px] pt-[56px] overflow-hidden border-t border-[#DEE1E4] dark:bg-(--site-gray-2) dark:border-(--site-gray-5)">
         <div className="px-6 flex flex-col gap-[40px]">
           {/* Brand Artwork */}
           <div className="relative w-[357px] h-[296px] shrink-0">
@@ -119,13 +119,13 @@ export function Footer() {
               src="/images/footer-branding.png"
               alt="uxwithmotion — UX With Motion"
               fill
-              className="object-contain object-left-top"
+              className="object-contain object-left-top dark:invert dark:hue-rotate-180"
             />
           </div>
 
           {/* Features Group */}
           <div className="flex flex-col gap-[18px]">
-            <h4 className="font-title font-bold text-[16px] text-[#181A1B]">
+            <h4 className="font-title font-bold text-[16px] text-[#181A1B] dark:text-(--site-gray-12)">
               Features
             </h4>
             <div className="flex flex-col gap-[14px]">
@@ -133,7 +133,7 @@ export function Footer() {
                 <Link
                   key={link.label}
                   href={link.href || "#"}
-                  className="font-sans font-normal text-[14px] text-[#181A1B] hover:text-[#7D7F82] transition-colors"
+                  className="font-sans font-normal text-[14px] text-[#181A1B] hover:text-[#7D7F82] dark:text-(--site-gray-12) dark:hover:text-(--site-gray-10) transition-colors"
                 >
                   {link.label}
                 </Link>
@@ -143,14 +143,14 @@ export function Footer() {
 
           {/* What's new coming Group */}
           <div className="flex flex-col gap-[18px]">
-            <h4 className="font-title font-bold text-[16px] text-[#181A1B]">
+            <h4 className="font-title font-bold text-[16px] text-[#181A1B] dark:text-(--site-gray-12)">
               What’s new coming
             </h4>
             <div className="flex flex-col gap-[14px]">
               {UPCOMING_ITEMS.map((item) => (
                 <span
                   key={item.label}
-                  className="font-sans font-normal text-[14px] text-[#181A1B]"
+                  className="font-sans font-normal text-[14px] text-[#181A1B] dark:text-(--site-gray-12)"
                 >
                   {item.label}
                 </span>
@@ -177,14 +177,14 @@ export function Footer() {
                 className="size-full object-contain"
               />
             </div>
-            <span className="font-sans font-semibold text-[14px] text-[#454545] group-hover:text-[#4FBE6B] transition-colors">
+            <span className="font-sans font-semibold text-[14px] text-[#454545] dark:text-(--site-gray-11) group-hover:text-[#4FBE6B] transition-colors">
               @uxwithmotion
             </span>
           </a>
         </div>
 
         {/* Mobile Copyright Bar */}
-        <div className="bg-[#FBFCFD] border-t border-[#DEE1E4] px-6 py-6 flex flex-col gap-2 font-inter font-normal text-[11px] text-[#7D7F82]">
+        <div className="bg-[#FBFCFD] border-t border-[#DEE1E4] dark:bg-(--site-gray-1) dark:border-(--site-gray-5) dark:text-(--site-gray-10) px-6 py-6 flex flex-col gap-2 font-inter font-normal text-[11px] text-[#7D7F82]">
           <p>© {new Date().getFullYear()} uxwithmotion (UX With Motion)</p>
           <p className="underline">Privacy Policy • Terms & Conditions</p>
         </div>

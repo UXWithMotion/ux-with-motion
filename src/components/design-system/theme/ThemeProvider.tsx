@@ -42,14 +42,39 @@ export function ThemeProvider({ children, className }: { children: ReactNode; cl
   const [theme, setTheme] = useState<ThemeState>(DEFAULT_THEME);
   const resolved = useMemo(() => resolveTheme(theme), [theme]);
 
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  // The site navbar and footer sit outside this root. In dark they take the page's background and
+  // gray scale from <html> (see globals.css); leaving the page hands them back their light design.
+  useEffect(() => {
+    const html = document.documentElement.style;
+    html.setProperty("--site-bg", resolved.colors.bg);
+    resolved.gray.forEach((color, i) => html.setProperty(`--site-gray-${i + 1}`, color));
+  }, [resolved]);
+
+  useEffect(() => {
+    const html = document.documentElement;
+    if (theme.appearance === "dark") html.dataset.theme = "dark";
+    else delete html.dataset.theme;
+  }, [theme.appearance]);
+
+  useEffect(() => () => {
+    window.clearTimeout(timer.current);
+    const html = document.documentElement;
+    delete html.dataset.theme;
+    delete html.dataset.theming;
+    ["--site-bg", ...Array.from({ length: 12 }, (_, i) => `--site-gray-${i + 1}`)].forEach((name) => html.style.removeProperty(name));
+  }, []);
 
   const update = useCallback<ThemeContextValue["update"]>((change, mode = "smooth") => {
     const node = root.current;
+    const html = document.documentElement;
     if (node) {
       node.dataset.theming = mode;
+      html.dataset.theming = mode;
       window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => delete node.dataset.theming, 450);
+      timer.current = window.setTimeout(() => {
+        delete node.dataset.theming;
+        delete html.dataset.theming;
+      }, 450);
     }
     setTheme(change);
   }, []);

@@ -28,7 +28,7 @@ export function Button({
 
   const primaryStyles = reverse
     ? "bg-white text-[#181A1B] ring-4 ring-transparent hover:ring-[#DEE1E4] ring-inset rounded-[100px] font-medium leading-[1.2] shadow-sm"
-    : "bg-[#181A1B] text-white ring-4 ring-transparent hover:ring-[#626467] ring-inset rounded-[100px] font-medium leading-[1.2] shadow-sm";
+    : "bg-[#181A1B] text-white ring-4 ring-transparent hover:ring-[#626467] dark:bg-(--site-gray-12) dark:text-(--site-bg) dark:hover:ring-(--site-gray-11) ring-inset rounded-[100px] font-medium leading-[1.2] shadow-sm";
 
   const variantStyles: Record<ButtonVariant, string> = {
     primary: primaryStyles,

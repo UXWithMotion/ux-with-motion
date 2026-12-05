@@ -28,7 +28,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
         <button
           type="button"
           onClick={onSearchClick}
-          className={`bg-[#EEF1F4] border border-[#DEE1E4] flex items-center gap-3 px-4 py-3 rounded-[32px] text-left cursor-pointer hover:border-[#DEE1E4] transition-all select-none ${className}`}
+          className={`bg-[#EEF1F4] border border-[#DEE1E4] dark:bg-(--site-gray-3) dark:border-(--site-gray-5) flex items-center gap-3 px-4 py-3 rounded-[32px] text-left cursor-pointer hover:border-[#DEE1E4] transition-all select-none ${className}`}
         >
           <div className="relative shrink-0 size-[20px] sm:size-[24px]">
             <Image
@@ -39,7 +39,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
               className="size-full object-contain"
             />
           </div>
-          <span className="font-sans font-medium text-[15px] sm:text-[16px] leading-[1.2] text-[#B0B0B0] truncate">
+          <span className="font-sans font-medium text-[15px] sm:text-[16px] leading-[1.2] text-[#B0B0B0] dark:text-(--site-gray-9) truncate">
             {placeholder}
           </span>
         </button>
@@ -50,7 +50,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
 
     return (
       <div
-        className={`border border-[#DEE1E4] focus-within:border-[#B0B0B0] flex items-center gap-3 px-4 py-3 rounded-[32px] transition-all ${className} ${hasValue ? 'bg-[#F1F4F6]' : 'bg-[#EEF1F4]'}`}
+        className={`border border-[#DEE1E4] focus-within:border-[#B0B0B0] dark:border-(--site-gray-5) dark:focus-within:border-(--site-gray-8) dark:bg-(--site-gray-3) flex items-center gap-3 px-4 py-3 rounded-[32px] transition-all ${className} ${hasValue ? 'bg-[#F1F4F6]' : 'bg-[#EEF1F4]'}`}
       >
         <button
           type="submit"
@@ -70,7 +70,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
           ref={ref}
           type="search"
           placeholder={placeholder}
-          className="w-full bg-transparent border-none outline-none font-sans font-medium text-[15px] sm:text-[16px] leading-[1.2] text-[#454545] placeholder-[#B0B0B0] [&::-webkit-search-cancel-button]:appearance-none"
+          className="w-full bg-transparent border-none outline-none font-sans font-medium text-[15px] sm:text-[16px] leading-[1.2] text-[#454545] placeholder-[#B0B0B0] dark:text-(--site-gray-12) dark:placeholder:text-(--site-gray-9) [&::-webkit-search-cancel-button]:appearance-none"
           {...props}
         />
         {hasValue && (
@@ -84,8 +84,8 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
             aria-label="Clear search"
           >
             <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" className="size-full">
-              <rect width="32" height="32" rx="16" fill="#EEF1F4"/>
-              <path d="M21.3333 21.3333L16 16M16 16L10.6667 10.6667M16 16L21.3334 10.6667M16 16L10.6667 21.3334" stroke="#050505" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+              <rect width="32" height="32" rx="16" fill="#EEF1F4" className="dark:fill-(--site-gray-5)"/>
+              <path d="M21.3333 21.3333L16 16M16 16L10.6667 10.6667M16 16L21.3334 10.6667M16 16L10.6667 21.3334" stroke="#050505" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="dark:stroke-(--site-gray-12)"/>
             </svg>
           </button>
         )}
