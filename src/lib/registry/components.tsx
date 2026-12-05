@@ -1656,7 +1656,7 @@ export const componentRegistry: Record<string, ComponentRegistryEntry> = {
       { name: "showGuides", label: "Show Guides", type: "boolean", defaultValue: true, description: "Dashed guide lines, eye anchor points and the face centre." },
     ],
     docs: {
-      overview: "A small wireframe character drawn in fake 3D. Its body is a real convex solid (a rounded cube, a sphere or a rounded triangular prism), so when the head turns toward your cursor the outline, the dashed guides through the face and the hatched eyes all wrap and foreshorten like an object in space. Click it to morph to the next body: the shapes blend smoothly while the eyes squint shut and open on the new form, with a squash-and-stretch bounce. It blinks every few seconds.",
+      overview: "A small wireframe character drawn in fake 3D. Its body is a real convex solid (a rounded cube, a sphere or a rounded triangular prism), so when the head turns toward your cursor the outline, the dashed guides through the face and the hatched eyes all wrap and foreshorten like an object in space. Click it to morph to the next body: the shapes blend smoothly while the eyes squint shut and open on the new form, with a squash-and-stretch bounce. It blinks every few seconds. The Rounded edge setting sharpens the cube and triangle edges and squares off the eyes; the sphere has no edges, so it stays round.",
       useCases: [
         "Playful mascots for empty states and onboarding",
         "Hero or 404 illustrations that react to the visitor",
@@ -1669,6 +1669,7 @@ export const componentRegistry: Record<string, ComponentRegistryEntry> = {
         { prop: "defaultShape", type: "\"cube\" | \"sphere\" | \"triangle\"", defaultVal: "\"cube\"", description: "Body on first render. Each click moves on: cube, sphere, triangle." },
         { prop: "followCursor", type: "boolean", defaultVal: "true", description: "Turn the head toward the pointer anywhere on the page." },
         { prop: "showGuides", type: "boolean", defaultVal: "true", description: "Dashed guide lines, eye anchor points and the face centre." },
+        { prop: "roundness", type: "number", defaultVal: "1", description: "Edge and eye-corner roundness from 0 (sharp) to 1. A parent's --uxm-radius-scale multiplies it, so the gallery's Rounded edge slider applies." },
         { prop: "onShapeChange", type: "(shape) => void", defaultVal: "\u2014", description: "Called after every change with the new shape." },
         { prop: "className", type: "string", defaultVal: "\u2014", description: "Classes for the outer wrapper." },
       ],

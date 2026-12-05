@@ -29,6 +29,11 @@ export interface ShapeShifterCharacterProps {
   followCursor?: boolean;
   /** Show the dashed guides, the eye anchor points and the face centre. */
   showGuides?: boolean;
+  /**
+   * How round the edges and eye corners are, from 0 (sharp) to 1. A parent's
+   * `--uxm-radius-scale` (the gallery's Rounded edge setting) multiplies it.
+   */
+  roundness?: number;
   /** Called after every change with the new shape. */
   onShapeChange?: (shape: CharacterShape) => void;
   className?: string;
@@ -47,7 +52,7 @@ const NAMES: Record<CharacterShape, string> = {
 type Plane = readonly [number, number, number, number];
 type Solid =
   | { kind: "round"; radius: number }
-  /** Planes blended with an L^k norm: k sets how round the edges are. */
+  /** Planes blended with an L^k norm: k sets how round the edges are (higher is sharper). */
   | { kind: "planes"; k: number; planes: readonly Plane[] };
 
 const CUBE = 0.86;
@@ -80,20 +85,37 @@ const SOLIDS: readonly Solid[] = [
   },
 ];
 
-/** How much of each solid (same order as ORDER) the body currently is. */
+/** One value per solid, in the same order as ORDER. */
 type Weights = [number, number, number];
 
 const onlyShape = (shape: CharacterShape): Weights =>
   ORDER.map((item) => (item === shape ? 1 : 0)) as Weights;
 
-const ipow = (value: number, power: number) => {
+/** Edge exponent at roundness 0: corners read as sharp. */
+const SHARP_K = 48;
+
+/**
+ * The body at one moment: how much of each solid it is, and each solid's edge exponent.
+ * An L^k corner's radius goes as 1/k, so dividing k by the roundness scales it linearly.
+ */
+type Form = { weights: Weights; k: Weights };
+
+const makeForm = (weights: Weights, roundness: number): Form => ({
+  weights,
+  k: SOLIDS.map((solid) =>
+    solid.kind === "planes" ? Math.min(SHARP_K, solid.k / Math.max(roundness, 1e-3)) : 0,
+  ) as Weights,
+});
+
+const power = (value: number, exponent: number) => {
+  if (!Number.isInteger(exponent)) return Math.pow(value, exponent);
   let result = 1;
-  for (let i = 0; i < power; i++) result *= value;
+  for (let i = 0; i < exponent; i++) result *= value;
   return result;
 };
 
 /** Blended gauge at (x, y, z); adds its gradient to `out` when given. */
-function gauge(weights: Weights, x: number, y: number, z: number, out: Float64Array | null): number {
+function gauge({ weights, k: exponents }: Form, x: number, y: number, z: number, out: Float64Array | null): number {
   if (out) out.fill(0);
   let total = 0;
   for (let i = 0; i < SOLIDS.length; i++) {
@@ -111,20 +133,21 @@ function gauge(weights: Weights, x: number, y: number, z: number, out: Float64Ar
       }
       continue;
     }
-    const { k, planes } = solid;
+    const k = exponents[i];
+    const { planes } = solid;
     let sum = 0;
     for (const [nx, ny, nz, offset] of planes) {
       const t = (nx * x + ny * y + nz * z) / offset;
-      if (t > 0) sum += ipow(t, k);
+      if (t > 0) sum += power(t, k);
     }
     const g = Math.pow(sum, 1 / k);
     total += weight * g;
     if (out) {
-      const f = weight / ipow(g, k - 1);
+      const f = weight / power(g, k - 1);
       for (const [nx, ny, nz, offset] of planes) {
         const t = (nx * x + ny * y + nz * z) / offset;
         if (t <= 0) continue;
-        const c = (f * ipow(t, k - 1)) / offset;
+        const c = (f * power(t, k - 1)) / offset;
         out[0] += c * nx;
         out[1] += c * ny;
         out[2] += c * nz;
@@ -137,8 +160,8 @@ function gauge(weights: Weights, x: number, y: number, z: number, out: Float64Ar
 // ── Body-space geometry (changes only when the shape or the eyes change) ──────
 
 const GUIDE_STEPS = 48;
-const EYE_POINTS = 54;
-const ANCHOR_EVERY = 3;
+const EYE_STEPS = 96;
+const ANCHORS_PER_EYE = 18;
 const EYES = [-0.23, 0.23];
 const EYE_Y = 0.03;
 const EYE_HALF_WIDTH = 0.095;
@@ -147,7 +170,7 @@ const EYE_HALF_HEIGHT = 0.21;
 /** Points along four half-curves from the face centre: up, down, right, left. */
 type Guides = { points: Float64Array; normals: Float64Array }[];
 
-function buildGuides(weights: Weights): Guides {
+function buildGuides(form: Form): Guides {
   const grad = new Float64Array(3);
   const directions: ((s: number, c: number) => [number, number, number])[] = [
     (s, c) => [0, s, c],
@@ -161,7 +184,7 @@ function buildGuides(weights: Weights): Guides {
     for (let i = 0; i <= GUIDE_STEPS; i++) {
       const angle = (i / GUIDE_STEPS) * Math.PI;
       const [x, y, z] = direction(Math.sin(angle), Math.cos(angle));
-      const g = gauge(weights, x, y, z, grad);
+      const g = gauge(form, x, y, z, grad);
       points.set([x / g, y / g, z / g], i * 3);
       normals.set(grad, i * 3);
     }
@@ -170,53 +193,76 @@ function buildGuides(weights: Weights): Guides {
 }
 
 /** Depth of the front surface straight behind (u, v) on the face. */
-function surfaceDepth(weights: Weights, u: number, v: number) {
+function surfaceDepth(form: Form, u: number, v: number) {
   let lo = 0;
   let hi = 1.6;
   for (let i = 0; i < 18; i++) {
     const mid = (lo + hi) / 2;
-    if (gauge(weights, u, v, mid, null) < 1) lo = mid;
+    if (gauge(form, u, v, mid, null) < 1) lo = mid;
     else hi = mid;
   }
   return (lo + hi) / 2;
 }
 
-/** A vertical capsule, `open` squashing it toward its middle for blinks. */
-function eyeOutline(cx: number, open: number): [number, number][] {
-  const r = EYE_HALF_WIDTH;
-  const straight = 2 * (EYE_HALF_HEIGHT - r);
-  const arc = Math.PI * r;
-  const total = 2 * straight + 2 * arc;
-  const top = EYE_HALF_HEIGHT - r;
-  const points: [number, number][] = [];
-  for (let i = 0; i < EYE_POINTS; i++) {
-    let s = (i / EYE_POINTS) * total;
-    let u: number;
-    let v: number;
-    if (s < arc) {
-      const angle = Math.PI - s / r;
-      [u, v] = [r * Math.cos(angle), top + r * Math.sin(angle)];
-    } else if ((s -= arc) < straight) {
-      [u, v] = [r, top - s];
-    } else if ((s -= straight) < arc) {
-      const angle = -s / r;
-      [u, v] = [r * Math.cos(angle), -top + r * Math.sin(angle)];
-    } else {
-      s -= arc;
-      [u, v] = [-r, -top + s];
+/**
+ * An eye: a vertical rounded rectangle, a capsule when fully round and square-cornered
+ * at 0. Returns the outline (even steps plus every segment end, so square corners stay
+ * square) and evenly spaced anchor points, centred on (0, 0).
+ */
+function eyeOutline(roundness: number) {
+  const hw = EYE_HALF_WIDTH;
+  const hh = EYE_HALF_HEIGHT;
+  const r = hw * roundness;
+  const arc = (Math.PI / 2) * r;
+  // Clockwise from the left end of the top edge (y points up).
+  const lengths = [2 * (hw - r), arc, 2 * (hh - r), arc, 2 * (hw - r), arc, 2 * (hh - r), arc];
+  const total = lengths.reduce((sum, length) => sum + length, 0);
+  const corner = (cx: number, cy: number, from: number, s: number): [number, number] => {
+    const angle = r > 0 ? from - s / r : from;
+    return [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
+  };
+  const at = (distance: number): [number, number] => {
+    let s = distance;
+    let i = 0;
+    while (i < 7 && s >= lengths[i]) s -= lengths[i++];
+    switch (i) {
+      case 0: return [-hw + r + s, hh];
+      case 1: return corner(hw - r, hh - r, Math.PI / 2, s);
+      case 2: return [hw, hh - r - s];
+      case 3: return corner(hw - r, -hh + r, 0, s);
+      case 4: return [hw - r - s, -hh];
+      case 5: return corner(-hw + r, -hh + r, -Math.PI / 2, s);
+      case 6: return [-hw, -hh + r + s];
+      default: return corner(-hw + r, hh - r, Math.PI, s);
     }
-    points.push([cx + u, EYE_Y + v * open]);
+  };
+  const stops = new Set<number>();
+  for (let i = 0; i < EYE_STEPS; i++) stops.add((i / EYE_STEPS) * total);
+  let start = 0;
+  for (const length of lengths) {
+    stops.add(start);
+    start += length;
   }
-  return points;
+  return {
+    outline: [...stops].sort((a, b) => a - b).map(at),
+    anchors: Array.from({ length: ANCHORS_PER_EYE }, (_, i) => at((i / ANCHORS_PER_EYE) * total)),
+  };
 }
 
-function buildEyes(weights: Weights, open: number): Float64Array[] {
-  return EYES.map((cx) => {
-    const outline = eyeOutline(cx, open);
-    const points = new Float64Array(outline.length * 3);
-    outline.forEach(([u, v], i) => points.set([u, v, surfaceDepth(weights, u, v)], i * 3));
-    return points;
-  });
+type Eye = { outline: Float64Array; anchors: Float64Array };
+
+/** Lays both eyes onto the front surface; `open` squashes them toward the middle for blinks. */
+function buildEyes(form: Form, open: number, roundness: number): Eye[] {
+  const { outline, anchors } = eyeOutline(roundness);
+  const lift = (points: [number, number][], cx: number) => {
+    const out = new Float64Array(points.length * 3);
+    points.forEach(([u, v], i) => {
+      const [x, y] = [cx + u, EYE_Y + v * open];
+      out.set([x, y, surfaceDepth(form, x, y)], i * 3);
+    });
+    return out;
+  };
+  return EYES.map((cx) => ({ outline: lift(outline, cx), anchors: lift(anchors, cx) }));
 }
 
 // ── Projection ──────────────────────────────────────────────────────────────
@@ -246,7 +292,7 @@ const toY = (y: number) => CENTER - SCALE * y;
  * The outline, found per screen direction: on the half-plane through the view axis,
  * the silhouette is where the surface normal turns side-on to the viewer.
  */
-function silhouette(weights: Weights, { e1, e2, view }: Basis, previous: Float64Array): string {
+function silhouette(form: Form, { e1, e2, view }: Basis, previous: Float64Array): string {
   const grad = new Float64Array(3);
   const xs: number[] = [];
   const ys: number[] = [];
@@ -258,7 +304,7 @@ function silhouette(weights: Weights, { e1, e2, view }: Basis, previous: Float64
     const uz = cphi * e1[2] + sphi * e2[2];
     const facing = (psi: number) => {
       const [c, s] = [Math.cos(psi), Math.sin(psi)];
-      gauge(weights, c * view[0] + s * ux, c * view[1] + s * uy, c * view[2] + s * uz, grad);
+      gauge(form, c * view[0] + s * ux, c * view[1] + s * uy, c * view[2] + s * uz, grad);
       return grad[0] * view[0] + grad[1] * view[1] + grad[2] * view[2];
     };
     // Start near last frame's answer; fall back to the whole half-plane.
@@ -276,7 +322,7 @@ function silhouette(weights: Weights, { e1, e2, view }: Basis, previous: Float64
     const psi = (lo + hi) / 2;
     previous[i] = psi;
     const [c, s] = [Math.cos(psi), Math.sin(psi)];
-    const radius = s / gauge(weights, c * view[0] + s * ux, c * view[1] + s * uy, c * view[2] + s * uz, null);
+    const radius = s / gauge(form, c * view[0] + s * ux, c * view[1] + s * uy, c * view[2] + s * uz, null);
     xs.push(toX(radius * cphi));
     ys.push(toY(radius * sphi));
   }
@@ -346,10 +392,11 @@ type Sim = {
   pitch: number; pitchV: number; pitchTo: number;
   squish: number; squishV: number; squishTo: number;
   weights: Weights; from: Weights; to: Weights; morphStart: number;
+  roundness: number; roundnessTo: number; roundnessSet: boolean;
   blinkStart: number;
   eyesOpen: number;
   geometryFor: string;
-  guides: Guides; eyes: Float64Array[];
+  guides: Guides; eyes: Eye[];
   silhouette: Float64Array;
 };
 
@@ -362,6 +409,7 @@ function initialSim(shape: CharacterShape): Sim {
     pitch: REST.pitch, pitchV: 0, pitchTo: REST.pitch,
     squish: 0, squishV: 0, squishTo: 0,
     weights, from: weights, to: weights, morphStart: -1,
+    roundness: 1, roundnessTo: 1, roundnessSet: false,
     blinkStart: -1,
     eyesOpen: 1,
     geometryFor: "",
@@ -373,26 +421,24 @@ function initialSim(shape: CharacterShape): Sim {
 type Frame = { body: string; guides: string; eyes: string[]; anchors: number[][]; center: [number, number] };
 
 function computeFrame(sim: Sim): Frame {
-  const key = `${sim.weights.map((w) => w.toFixed(4)).join()}|${sim.eyesOpen.toFixed(3)}`;
+  const form = makeForm(sim.weights, sim.roundness);
+  const formKey = `${sim.weights.map((w) => w.toFixed(4)).join()}|${sim.roundness.toFixed(3)}`;
+  const key = `${formKey}|${sim.eyesOpen.toFixed(3)}`;
   if (key !== sim.geometryFor) {
-    const shapeKey = key.split("|")[0];
-    if (!sim.guides.length || !sim.geometryFor.startsWith(`${shapeKey}|`)) sim.guides = buildGuides(sim.weights);
-    sim.eyes = buildEyes(sim.weights, sim.eyesOpen);
+    if (!sim.guides.length || !sim.geometryFor.startsWith(`${formKey}|`)) sim.guides = buildGuides(form);
+    sim.eyes = buildEyes(form, sim.eyesOpen, sim.roundness);
     sim.geometryFor = key;
   }
   const b = basis(sim.yaw, sim.pitch);
-  const eyes = sim.eyes.map((points) => projectPoints(points, b));
-  const depth = surfaceDepth(sim.weights, 0, 0);
+  const depth = surfaceDepth(form, 0, 0);
   return {
-    body: silhouette(sim.weights, b, sim.silhouette),
+    body: silhouette(form, b, sim.silhouette),
     guides: guidePath(sim.guides, b),
-    eyes: eyes.map(polygon),
-    anchors: eyes.map((xy) => xy.filter((_, i) => Math.floor(i / 2) % ANCHOR_EVERY === 0)),
+    eyes: sim.eyes.map((eye) => polygon(projectPoints(eye.outline, b))),
+    anchors: sim.eyes.map((eye) => projectPoints(eye.anchors, b)),
     center: [toX(depth * b.e1[2]), toY(depth * b.e2[2])],
   };
 }
-
-const ANCHORS_PER_EYE = EYE_POINTS / ANCHOR_EVERY;
 
 type Elements = {
   group: SVGGElement | null;
@@ -441,6 +487,15 @@ class CharacterMotion {
       squish: 0, squishV: 0, squishTo: 0, blinkStart: -1,
     });
     if (s.morphStart >= 0) Object.assign(s, { weights: s.to, morphStart: -1 });
+    this.wake();
+  }
+
+  /** Eases to a new roundness; the first value (read on mount) applies at once. */
+  setRoundness(roundness: number) {
+    const s = this.sim;
+    s.roundnessTo = roundness;
+    if (!s.roundnessSet || this.reduced) s.roundness = roundness;
+    s.roundnessSet = true;
     this.wake();
   }
 
@@ -545,6 +600,13 @@ class CharacterMotion {
       !settled(s.pitch, s.pitchV, s.pitchTo) ||
       !settled(s.squish, s.squishV, s.squishTo);
 
+    if (Math.abs(s.roundness - s.roundnessTo) > 1e-3) {
+      s.roundness += (s.roundnessTo - s.roundness) * (1 - Math.exp(-dt * 14));
+      busy = true;
+    } else {
+      s.roundness = s.roundnessTo;
+    }
+
     let open = 1;
     if (s.morphStart >= 0) {
       const t = Math.min((now - s.morphStart) / MORPH_MS, 1);
@@ -579,6 +641,7 @@ export function ShapeShifterCharacter({
   defaultShape = "cube",
   followCursor = true,
   showGuides = true,
+  roundness = 1,
   onShapeChange,
   className,
 }: ShapeShifterCharacterProps) {
@@ -594,6 +657,7 @@ export function ShapeShifterCharacter({
   // The first frame is server markup; after mount the loop owns these attributes.
   const [motion] = useState(() => new CharacterMotion(defaultShape));
   const first = motion.first;
+  const rootRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
@@ -608,6 +672,26 @@ export function ShapeShifterCharacter({
   useEffect(() => {
     motion.wake();
   }, [motion, showGuides]);
+
+  // Follow the gallery's Rounded edge setting: a parent sets --uxm-radius-scale (0–1).
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
+    const read = () => {
+      const raw = getComputedStyle(root).getPropertyValue("--uxm-radius-scale").trim();
+      const scale = raw ? Number(raw) : 1;
+      motion.setRoundness(clamp01(roundness) * (Number.isFinite(scale) ? clamp01(scale) : 1));
+    };
+    read();
+    let host = root.parentElement;
+    while (host && !host.style.getPropertyValue("--uxm-radius-scale")) host = host.parentElement;
+    host ??= root.parentElement;
+    if (!host) return;
+    const observer = new MutationObserver(read);
+    observer.observe(host, { attributes: true, attributeFilter: ["style"] });
+    return () => observer.disconnect();
+  }, [motion, roundness]);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -667,7 +751,7 @@ export function ShapeShifterCharacter({
   };
 
   return (
-    <div className={cn("relative flex w-full items-center justify-center", className)}>
+    <div ref={rootRef} className={cn("relative flex w-full items-center justify-center", className)}>
       <button
         type="button"
         onClick={handleClick}
