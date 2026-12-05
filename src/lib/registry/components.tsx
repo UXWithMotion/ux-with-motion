@@ -343,6 +343,11 @@ export const AiVoiceOrb = dynamic(
   { loading: SkeletonLoader }
 );
 
+export const ShapeShifterCharacter = dynamic(
+  () => import("@/components/motion-components/ShapeShifterCharacter").then((m) => m.ShapeShifterCharacter),
+  { loading: SkeletonLoader }
+);
+
 export const componentRegistry: Record<string, ComponentRegistryEntry> = {
   "plugins-menu": {
     registryId: "plugins-menu",
@@ -1626,6 +1631,51 @@ export const componentRegistry: Record<string, ComponentRegistryEntry> = {
         { slug: "ai-composer", name: "AI Composer" },
         { slug: "live-session", name: "Live Session" },
         { slug: "ai-typing-indicator", name: "AI Typing Indicator" },
+      ],
+    },
+    snippets: {
+      html: "",
+      css: "",
+      react: "",
+    },
+  },
+
+  "shape-shifter-character": {
+    registryId: "shape-shifter-character",
+    name: "Shape Shifter Character",
+    category: "Complex",
+    seo: {
+      seoTitle: "Shape Shifter Character \u2014 Cursor-Following 3D Character | UX With Motion",
+      metaDescription: "A wireframe character that turns its head to follow your cursor in fake 3D and morphs between a rounded cube, a sphere and a triangle when clicked.",
+    },
+    component: ShapeShifterCharacter,
+    schema_definition: [],
+    controls: [
+      { name: "defaultShape", label: "Shape", type: "enum", defaultValue: "cube", options: ["cube", "sphere", "triangle"], description: "Body to start with. Clicking moves on to the next one." },
+      { name: "followCursor", label: "Follow Cursor", type: "boolean", defaultValue: true, description: "Turn the head toward the pointer anywhere on the page." },
+      { name: "showGuides", label: "Show Guides", type: "boolean", defaultValue: true, description: "Dashed guide lines, eye anchor points and the face centre." },
+    ],
+    docs: {
+      overview: "A small wireframe character drawn in fake 3D. Its body is a real convex solid (a rounded cube, a sphere or a rounded triangular prism), so when the head turns toward your cursor the outline, the dashed guides through the face and the hatched eyes all wrap and foreshorten like an object in space. Click it to morph to the next body: the shapes blend smoothly while the eyes squint shut and open on the new form, with a squash-and-stretch bounce. It blinks every few seconds.",
+      useCases: [
+        "Playful mascots for empty states and onboarding",
+        "Hero or 404 illustrations that react to the visitor",
+        "Showing off 3D-feeling motion without WebGL",
+      ],
+      dependencies: [],
+      setupInstructions: "Copy ShapeShifterCharacter.tsx into your components folder. It only needs React and Tailwind utility classes: the geometry is plain math written to an SVG from a requestAnimationFrame loop that sleeps when nothing moves.",
+      usageExample: "<ShapeShifterCharacter\n  defaultShape=\"cube\"\n  onShapeChange={(shape) => console.log(shape)}\n/>",
+      supportedProps: [
+        { prop: "defaultShape", type: "\"cube\" | \"sphere\" | \"triangle\"", defaultVal: "\"cube\"", description: "Body on first render. Each click moves on: cube, sphere, triangle." },
+        { prop: "followCursor", type: "boolean", defaultVal: "true", description: "Turn the head toward the pointer anywhere on the page." },
+        { prop: "showGuides", type: "boolean", defaultVal: "true", description: "Dashed guide lines, eye anchor points and the face centre." },
+        { prop: "onShapeChange", type: "(shape) => void", defaultVal: "\u2014", description: "Called after every change with the new shape." },
+        { prop: "className", type: "string", defaultVal: "\u2014", description: "Classes for the outer wrapper." },
+      ],
+      accessibilityNotes: "The character is a native button, so Enter and Space change the shape too, and it shows a focus ring. Its label names the current shape and each change is announced through a polite live region. With reduced motion the head stays still, it does not blink or bounce, and shapes swap instantly.",
+      relatedComponents: [
+        { slug: "interactive-face", name: "Interactive Character Face" },
+        { slug: "ai-voice-orb", name: "AI Voice Orb" },
       ],
     },
     snippets: {
