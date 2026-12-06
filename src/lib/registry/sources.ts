@@ -98,6 +98,7 @@ export const officialComponentFiles: Record<string, string> = {
   "ai-tool-call-card": "src/components/motion-components/ai/AiToolCallCard.tsx",
   "ai-voice-orb": "src/components/motion-components/ai/AiVoiceOrb.tsx",
   "shape-shifter-character": "src/components/motion-components/ShapeShifterCharacter.tsx",
+  "sales-target-chart": "src/components/motion-components/cards/SalesTargetChart.tsx",
 };
 
 // Registry of official reviewed sources

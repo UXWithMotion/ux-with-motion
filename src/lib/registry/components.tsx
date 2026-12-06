@@ -348,6 +348,11 @@ export const ShapeShifterCharacter = dynamic(
   { loading: SkeletonLoader }
 );
 
+export const SalesTargetChart = dynamic(
+  () => import("@/components/motion-components/cards/SalesTargetChart").then((m) => m.SalesTargetChart),
+  { loading: SkeletonLoader }
+);
+
 export const componentRegistry: Record<string, ComponentRegistryEntry> = {
   "plugins-menu": {
     registryId: "plugins-menu",
@@ -1677,6 +1682,54 @@ export const componentRegistry: Record<string, ComponentRegistryEntry> = {
       relatedComponents: [
         { slug: "interactive-face", name: "Interactive Character Face" },
         { slug: "ai-voice-orb", name: "AI Voice Orb" },
+      ],
+    },
+    snippets: {
+      html: "",
+      css: "",
+      react: "",
+    },
+  },
+
+  "sales-target-chart": {
+    registryId: "sales-target-chart",
+    name: "Sales Target Chart",
+    category: "Widgets",
+    seo: {
+      seoTitle: "Sales Target Chart — Animated 3D Bar Chart Card | UX With Motion",
+      metaDescription: "A sales card with dashed fake-3D bars for targets that fill with a solid block for sales. Hover the bars to inspect each period and switch between day, month and year.",
+    },
+    component: SalesTargetChart,
+    schema_definition: [],
+    controls: [
+      { name: "defaultRange", label: "Range", type: "enum", defaultValue: "year", options: ["day", "month", "year"], description: "Range shown first: hours of today, recent days, or months." },
+      { name: "title", label: "Title", type: "text", defaultValue: "Average sales", placeholder: "Average sales", description: "Card heading." },
+      { name: "color", label: "Sales Color", type: "text", defaultValue: "#447AF6", placeholder: "#447AF6", description: "Colour of the sales block. Its lighter top and darker side are mixed from it." },
+    ],
+    docs: {
+      overview: "A sales-against-target card drawn as fake-3D bars. Each period's target is a dashed wireframe box, and the selected period fills with a solid block sized to its sales, so you can see at a glance how far it got. Hover or arrow through the bars to inspect any period: the block drains out of one box and pours into the next while the amount, the target, the sales and the percentage count to their new values. Switching between Day, Month and Year slides the toggle and springs every box to its new height.",
+      useCases: [
+        "Sales, revenue or quota dashboards",
+        "Goal tracking widgets in admin panels",
+        "Progress-against-plan cards in analytics reports",
+      ],
+      dependencies: [{ name: "framer-motion" }],
+      setupInstructions: "Copy SalesTargetChart.tsx into your components folder. It needs React, framer-motion and Tailwind utility classes. Pass your own periods through the data prop, oldest first; the last period of a range is the one selected when that range opens.",
+      usageExample: "<SalesTargetChart\n  title=\"Average sales\"\n  defaultRange=\"year\"\n  onPeriodChange={(period) => console.log(period.label, period.sales)}\n/>",
+      supportedProps: [
+        { prop: "title", type: "string", defaultVal: "\"Average sales\"", description: "Card heading." },
+        { prop: "defaultRange", type: "\"day\" | \"month\" | \"year\"", defaultVal: "\"year\"", description: "Range selected on first render." },
+        { prop: "data", type: "Record<SalesRange, SalesPeriod[]>", defaultVal: "Demo data", description: "Periods for each range as { label, target, sales }, oldest first." },
+        { prop: "currency", type: "string", defaultVal: "\"USD\"", description: "ISO 4217 currency code used to format amounts." },
+        { prop: "color", type: "string", defaultVal: "\"#447AF6\"", description: "Sales colour. The block's lighter top and darker side are mixed from it." },
+        { prop: "onRangeChange", type: "(range) => void", defaultVal: "—", description: "Called when Day, Month or Year is picked." },
+        { prop: "onPeriodChange", type: "(period, range) => void", defaultVal: "—", description: "Called when a bar is clicked or chosen with the arrow keys." },
+        { prop: "className", type: "string", defaultVal: "—", description: "Classes for the card." },
+      ],
+      accessibilityNotes: "The range toggle and the bars are radio groups: Tab moves into each group and the arrow keys, Home and End move the selection. Every bar announces its label, sales, target and percentage. Amounts use tabular figures so they do not jitter while counting. With reduced motion the bars, the toggle and the numbers change instantly.",
+      relatedComponents: [
+        { slug: "range-tab-slider", name: "Range Tab Slider" },
+        { slug: "four-item-tabs", name: "Four Item Tabs" },
       ],
     },
     snippets: {
