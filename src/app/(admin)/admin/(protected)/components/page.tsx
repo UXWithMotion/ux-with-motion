@@ -2,19 +2,50 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { Play, Edit, Trash2, ArrowLeft, ArrowRight, X, RotateCcw } from "lucide-react";
+import { Play, Edit, Trash2, X, ArrowUpDown } from "lucide-react";
 import { getAdminComponents } from "@/lib/admin/components/queries";
-import { deleteComponent, updateComponentsOrder, resetComponentsToDefaultOrder } from "@/lib/admin/components/mutations";
+import { deleteComponent } from "@/lib/admin/components/mutations";
 import { componentRegistry } from "@/lib/registry/components";
 import { LivePreviewIframe } from "@/components/admin/preview/LivePreviewIframe";
+import { ComponentOrderEditor } from "@/components/admin/ComponentOrderEditor";
+
+type SchemaDefault = { variable: string; defaultValue?: string };
+
+/** CSS variables a component's schema defaults set, as the card preview applies them. */
+function getDefaultOverrides(registryId: string, schemaDefinition?: SchemaDefault[] | null): Record<string, string> {
+  const schema =
+    schemaDefinition && schemaDefinition.length > 0
+      ? schemaDefinition
+      : componentRegistry[registryId]?.schema_definition || [];
+  const overrides: Record<string, string> = {};
+  schema.forEach((config: SchemaDefault) => {
+    if (config.variable && config.defaultValue !== undefined) {
+      overrides[config.variable] = config.defaultValue;
+    }
+  });
+  return overrides;
+}
 
 export default function AdminComponentsPage() {
   const [components, setComponents] = useState<any[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
   const [error, setError] = useState("");
   const [componentToDelete, setComponentToDelete] = useState<any>(null);
-  const [isReordering, setIsReordering] = useState(false);
+  const [isReorderOpen, setIsReorderOpen] = useState(false);
+  const [reorderFocusId, setReorderFocusId] = useState<string | null>(null);
   const [orderNotice, setOrderNotice] = useState("");
+  const [columns, setColumns] = useState(3);
+
+  // Column count follows the public gallery's breakpoints.
+  useEffect(() => {
+    const updateColumns = () => {
+      const width = window.innerWidth;
+      setColumns(width < 768 ? 1 : width < 1024 ? 2 : 3);
+    };
+    updateColumns();
+    window.addEventListener("resize", updateColumns);
+    return () => window.removeEventListener("resize", updateColumns);
+  }, []);
 
   const loadComponents = async () => {
     setIsLoaded(false);
@@ -45,53 +76,20 @@ export default function AdminComponentsPage() {
     }
   };
 
-  const moveComponent = async (index: number, direction: -1 | 1) => {
-    const newIndex = index + direction;
-    if (newIndex < 0 || newIndex >= components.length) return;
-
-    const newComponents = [...components];
-    const temp = newComponents[index];
-    newComponents[index] = newComponents[newIndex];
-    newComponents[newIndex] = temp;
-    setComponents(newComponents);
-
-    const updates = newComponents.map((c, i) => ({ id: c.id, order: i }));
-    try {
-      await updateComponentsOrder(updates);
-      setOrderNotice(`Moved "${temp.title}" to #${newIndex + 1}`);
-      setTimeout(() => setOrderNotice(""), 2500);
-    } catch (err: any) {
-      alert("Failed to update order: " + err.message);
-      const data = await getAdminComponents();
-      setComponents(data || []);
-    }
+  const openReorder = (focusId: string | null = null) => {
+    setReorderFocusId(focusId);
+    setIsReorderOpen(true);
   };
 
-  const handleResetToDefault = async () => {
-    if (isReordering) return;
-    setIsReordering(true);
-    setOrderNotice("");
-
-    // Sort Newest to Oldest by created_at DESC
-    const sorted = [...components].sort((a, b) => {
-      const timeA = new Date(a.created_at || 0).getTime();
-      const timeB = new Date(b.created_at || 0).getTime();
-      return timeB - timeA;
-    });
-
-    setComponents(sorted);
-
-    try {
-      await resetComponentsToDefaultOrder();
-      setOrderNotice("Order reset: Newest to Oldest");
-      setTimeout(() => setOrderNotice(""), 3500);
-    } catch (err: any) {
-      alert("Failed to reset order: " + err.message);
-      const data = await getAdminComponents();
-      setComponents(data || []);
-    } finally {
-      setIsReordering(false);
-    }
+  const handleOrderSaved = (orderedIds: string[]) => {
+    const byId = new Map(components.map((comp) => [comp.id, comp]));
+    setComponents(orderedIds.flatMap((id, order) => {
+      const comp = byId.get(id);
+      return comp ? [{ ...comp, order }] : [];
+    }));
+    setIsReorderOpen(false);
+    setOrderNotice("Order saved");
+    setTimeout(() => setOrderNotice(""), 2500);
   };
 
   return (
@@ -106,16 +104,14 @@ export default function AdminComponentsPage() {
           )}
         </div>
         <div className="flex items-center gap-3">
-          {components.length > 0 && (
+          {isLoaded && components.length > 1 && !isReorderOpen && (
             <button
               type="button"
-              onClick={handleResetToDefault}
-              disabled={isReordering}
-              className="bg-[#FBFCFD] border border-[#DEE1E4] hover:bg-[#EEF1F4] text-[#454545] px-4 py-2 rounded-[44px] text-sm font-medium transition-colors flex items-center gap-2 cursor-pointer shadow-sm disabled:opacity-50"
-              title="Reset order to default (Newest to Oldest)"
+              onClick={() => openReorder()}
+              className="bg-[#FBFCFD] border border-[#DEE1E4] hover:bg-[#EEF1F4] text-[#454545] px-4 py-2 rounded-[44px] text-sm font-medium transition-colors flex items-center gap-2 cursor-pointer shadow-sm"
             >
-              <RotateCcw className={`w-3.5 h-3.5 text-[#7D7F82] ${isReordering ? "animate-spin" : ""}`} />
-              <span>Default (Newest)</span>
+              <ArrowUpDown className="w-3.5 h-3.5 text-[#7D7F82]" />
+              <span>Reorder</span>
             </button>
           )}
           <Link
@@ -152,14 +148,14 @@ export default function AdminComponentsPage() {
             {[...Array(6)].map((_, i) => (
               <div
                 key={i}
-                className="bg-[#FBFCFD] border border-[#DEE1E4] rounded-[12px] h-[270px] animate-pulse p-4 flex flex-col justify-between"
+                className="bg-[#F1F1F2] border border-[#DEE1E4] rounded-[32px] h-[270px] animate-pulse px-5 py-4 flex flex-col justify-between"
               >
                 <div className="flex items-center justify-between">
-                  <div className="w-16 h-5 bg-[#EEF1F4] rounded" />
-                  <div className="w-10 h-5 bg-[#EEF1F4] rounded" />
+                  <div className="w-16 h-5 bg-black/5 rounded" />
+                  <div className="w-10 h-5 bg-black/5 rounded" />
                 </div>
-                <div className="h-[140px] bg-[#EEF1F4] rounded-[8px]" />
-                <div className="w-36 h-5 bg-[#EEF1F4] rounded" />
+                <div className="h-[140px] bg-black/5 rounded-[16px]" />
+                <div className="w-36 h-5 bg-black/5 rounded" />
               </div>
             ))}
           </div>
@@ -175,110 +171,109 @@ export default function AdminComponentsPage() {
               Create component
             </Link>
           </div>
+        ) : isReorderOpen ? (
+          <ComponentOrderEditor
+            items={components.map((comp) => ({
+              id: comp.id,
+              title: comp.title,
+              status: comp.status,
+              order: typeof comp.order === "number" ? comp.order : null,
+              created_at: comp.created_at,
+              category: componentRegistry[comp.registry_id]?.category,
+              registryId: comp.registry_id,
+              previewStyle: getDefaultOverrides(comp.registry_id, comp.schema_definition) as React.CSSProperties,
+            }))}
+            focusId={reorderFocusId}
+            onCancel={() => setIsReorderOpen(false)}
+            onSaved={handleOrderSaved}
+          />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-[24px]">
-            {components.map((comp, index) => {
-              const isPublish = comp.status === "published";
-              const registryEntry = componentRegistry[comp.registry_id];
-              const RegisteredComponent = registryEntry?.component;
+          // Same masonry as the public gallery: cards dealt into columns left to right, so #1, #2, #3
+          // sit across the top and each card keeps its natural height.
+          <div className="flex gap-[24px] w-full items-start">
+            {Array.from({ length: columns }, (_, column) => (
+              <div key={column} className="flex flex-col gap-[24px] flex-1 min-w-0">
+                {components.map((comp, index) => {
+                  if (index % columns !== column) return null;
+                  const isPublish = comp.status === "published";
+                  const registryEntry = componentRegistry[comp.registry_id];
+                  const RegisteredComponent = registryEntry?.component;
 
-              const schemaDefToUse =
-                comp.schema_definition && comp.schema_definition.length > 0
-                  ? comp.schema_definition
-                  : registryEntry?.schema_definition || [];
-
-              const defaultOverrides: Record<string, string> = {};
-              schemaDefToUse.forEach((config: { variable: string; defaultValue?: string }) => {
-                if (config.variable && config.defaultValue !== undefined) {
-                  defaultOverrides[config.variable] = config.defaultValue;
-                }
-              });
+                  const defaultOverrides = getDefaultOverrides(comp.registry_id, comp.schema_definition);
               
-              return (
-                <div key={comp.id} className="bg-[#FBFCFD] border border-[#DEE1E4] flex flex-col gap-px items-start relative rounded-[12px] w-full overflow-hidden">
+                  return (
+                    <div key={comp.id} className="bg-[#F1F1F2] border border-[#DEE1E4] flex flex-col gap-px items-start relative rounded-[32px] w-full min-h-[251px] overflow-clip">
+
+                      {/* Card Header (Status + Actions) */}
+                      <div className="flex items-center justify-between py-[8px] pl-[16px] pr-[8px] min-h-[50px] relative z-10 w-full shrink-0">
+                        <div className="flex items-center gap-2">
+                          <div className={`flex items-center px-[8px] py-[4px] rounded-[4px] shrink-0 ${isPublish ? "bg-[#00963d]" : comp.status === "archived" ? "bg-red-500 text-white" : "bg-[#FBFCFD] border border-[#DEE1E4]"}`}>
+                            <p className={`font-work font-normal leading-[1.2] text-[13px] whitespace-nowrap ${isPublish || comp.status === "archived" ? "text-white" : "text-[#7D7F82]"}`}>
+                              {comp.status.charAt(0).toUpperCase() + comp.status.slice(1)}
+                            </p>
+                          </div>
+                      
+                          {/* Position: opens Reorder mode at this component */}
+                          <button
+                            type="button"
+                            onClick={() => openReorder(comp.id)}
+                            className="ml-1.5 text-[11px] font-mono font-semibold text-[#454545] bg-[#EEF1F4] px-1.5 py-0.5 rounded-[4px] border border-[#DEE1E4] hover:bg-[#E4E7EB] hover:border-[#C9CDD2] transition-colors cursor-pointer"
+                            title={`Position #${index + 1}. Click to reorder`}
+                            aria-label={`Position ${index + 1}. Reorder components`}
+                          >
+                            #{index + 1}
+                          </button>
+                        </div>
+                    
+                        <div className="flex gap-[6px] items-center relative shrink-0 text-[#454545]">
+                          <Link href={`/admin/components/${comp.id}/edit`} className="flex items-center justify-center w-[34px] h-[34px] rounded-full hover:bg-black/5 transition-colors">
+                            <Edit className="w-[18px] h-[18px]" />
+                          </Link>
+                          <button 
+                            onClick={() => setComponentToDelete(comp)}
+                            className="flex items-center justify-center w-[34px] h-[34px] rounded-full hover:bg-red-50 text-[#454545] hover:text-red-500 transition-colors"
+                            title="Delete Permanently"
+                          >
+                            <Trash2 className="w-[18px] h-[18px]" />
+                          </button>
+                        </div>
+                      </div>
                   
-                  {/* Card Header (Status + Actions) */}
-                  <div className="flex items-center justify-between p-[8px] relative w-full shrink-0">
-                    <div className="flex items-center gap-2">
-                      <div className={`flex items-center px-[8px] py-[4px] rounded-[4px] shrink-0 ${isPublish ? "bg-[#00963d]" : comp.status === "archived" ? "bg-red-500 text-white" : "bg-[#FBFCFD] border border-[#DEE1E4]"}`}>
-                        <p className={`font-work font-normal leading-[1.2] text-[13px] whitespace-nowrap ${isPublish || comp.status === "archived" ? "text-white" : "text-[#7D7F82]"}`}>
-                          {comp.status.charAt(0).toUpperCase() + comp.status.slice(1)}
+                      {/* Preview Area: sized like the public gallery card, so the whole component shows */}
+                      <div className="relative w-full flex-1 flex items-center justify-center min-h-[151px] py-3 px-2 overflow-hidden">
+                        <div className="w-full flex items-center justify-center scale-[0.9]">
+                          {RegisteredComponent ? (
+                            <div
+                              style={defaultOverrides as React.CSSProperties}
+                              className="w-full flex items-center justify-center pointer-events-auto"
+                            >
+                              <RegisteredComponent />
+                            </div>
+                          ) : (
+                            <div className="w-full h-[136px] pointer-events-none">
+                              <LivePreviewIframe 
+                                sourceType={comp.source_type} 
+                                snippets={comp.snippets || {}} 
+                                schemaDefinition={comp.schema_definition}
+                                overrides={defaultOverrides}
+                              />
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                  
+                      {/* Card Footer */}
+                      <div className="flex items-center justify-between px-[20px] py-[12px] h-[48px] mt-auto relative z-10 w-full shrink-0">
+                        <p className="font-sans font-medium leading-[1.2] text-[20px] text-[#454545] whitespace-nowrap truncate">
+                          {comp.title}
                         </p>
                       </div>
-                      
-                      {/* Order Controls with Position Badge */}
-                      <div className="flex items-center gap-1.5 ml-1.5">
-                        <span className="text-[11px] font-mono font-semibold text-[#454545] bg-[#EEF1F4] px-1.5 py-0.5 rounded-[4px] border border-[#DEE1E4]" title={`Live position #${index + 1}`}>
-                          #{index + 1}
-                        </span>
-                        <div className="flex bg-[#F7F9FB] rounded-[6px] border border-[#DEE1E4] overflow-hidden">
-                          <button 
-                            onClick={() => moveComponent(index, -1)}
-                            disabled={index === 0}
-                            className="p-1 hover:bg-[#EEF1F4] disabled:opacity-30 disabled:hover:bg-transparent transition-colors border-r border-[#DEE1E4] cursor-pointer"
-                            title="Move Earlier"
-                          >
-                            <ArrowLeft className="w-4 h-4 text-[#454545]" />
-                          </button>
-                          <button 
-                            onClick={() => moveComponent(index, 1)}
-                            disabled={index === components.length - 1}
-                            className="p-1 hover:bg-[#EEF1F4] disabled:opacity-30 disabled:hover:bg-transparent transition-colors cursor-pointer"
-                            title="Move Later"
-                          >
-                            <ArrowRight className="w-4 h-4 text-[#454545]" />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <div className="flex gap-[6px] items-center relative shrink-0 text-[#454545]">
-                      <Link href={`/admin/components/${comp.id}/edit`} className="flex items-center justify-center w-[34px] h-[34px] rounded-full hover:bg-black/5 transition-colors">
-                        <Edit className="w-[18px] h-[18px]" />
-                      </Link>
-                      <button 
-                        onClick={() => setComponentToDelete(comp)}
-                        className="flex items-center justify-center w-[34px] h-[34px] rounded-full hover:bg-red-50 text-[#454545] hover:text-red-500 transition-colors"
-                        title="Delete Permanently"
-                      >
-                        <Trash2 className="w-[18px] h-[18px]" />
-                      </button>
-                    </div>
-                  </div>
-                  
-                  {/* Preview Area */}
-                  <div className="h-[160px] w-full bg-[#F1F1F2] relative flex items-center justify-center shrink-0 border-y border-[#DEE1E4] overflow-hidden px-4 py-3">
-                    <div className="w-full h-full flex items-center justify-center transform scale-[0.88] origin-center">
-                      {RegisteredComponent ? (
-                        <div
-                          style={defaultOverrides as React.CSSProperties}
-                          className="w-full flex items-center justify-center pointer-events-auto"
-                        >
-                          <RegisteredComponent />
-                        </div>
-                      ) : (
-                        <div className="w-full h-full pointer-events-none">
-                          <LivePreviewIframe 
-                            sourceType={comp.source_type} 
-                            snippets={comp.snippets || {}} 
-                            schemaDefinition={comp.schema_definition}
-                            overrides={defaultOverrides}
-                          />
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                  
-                  {/* Card Footer */}
-                  <div className="flex items-center justify-between px-[20px] py-[12px] relative w-full shrink-0 bg-[#FBFCFD]">
-                    <p className="font-sans font-medium leading-[1.2] text-[20px] text-[#454545] whitespace-nowrap truncate">
-                      {comp.title}
-                    </p>
-                  </div>
 
-                </div>
-              );
-            })}
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
           </div>
         )}
       </div>
