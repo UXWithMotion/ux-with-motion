@@ -1,13 +1,13 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
-import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Bookmark } from "lucide-react";
 import { ComponentModalPublic, ComponentItem, prefetchComponentSnippet, getComponentMotionDescription } from "@/components/ui/ComponentModalPublic";
 import { getPublishedComponents } from "@/lib/admin/components/queries";
 import { getRegistryEntry } from "@/lib/registry/components";
 import { LivePreviewIframe } from "@/components/admin/preview/LivePreviewIframe";
+import { DemoCardBody } from "@/components/demo/DemoCardBody";
 import { useCustomization } from "@/components/providers/CustomizationProvider";
 import {
   RoundedEdgePreviewWrapper,
@@ -513,89 +513,73 @@ export function ComponentsExplorer({
           </div>
         </div>
 
-        {/* Component Display Area */}
-        <div 
-          onClick={(e) => e.stopPropagation()}
-          className="relative w-full flex-1 flex items-center justify-center bg-transparent pointer-events-auto z-0 min-h-[151px] py-3 px-2 overflow-hidden cursor-default"
+        {/* Component Display Area, cursor demo and bottom bar */}
+        <DemoCardBody
+          registryId={componentSlug}
+          title={comp.title}
+          href={`/components/${componentSlug}`}
+          suspended={Boolean(activeModalComponent)}
+          onCustomize={(e) => handleCardClick(e, comp)}
         >
-          <div className="w-full transform flex items-center justify-center scale-[0.9]">
-            <ProgressiveCardPreview isPriority={isPriority}>
-              {(() => {
-                const overrides = getOverrides(comp.id);
-                const activeOverrides: Record<string, string> = {};
-                const registryEntry = getRegistryEntry(comp.registry_id);
-                const schemaDefToUse =
-                  comp.schema_definition && comp.schema_definition.length > 0
-                    ? comp.schema_definition
-                    : registryEntry?.schema_definition || [];
+          <ProgressiveCardPreview isPriority={isPriority}>
+            {(() => {
+              const overrides = getOverrides(comp.id);
+              const activeOverrides: Record<string, string> = {};
+              const registryEntry = getRegistryEntry(comp.registry_id);
+              const schemaDefToUse =
+                comp.schema_definition && comp.schema_definition.length > 0
+                  ? comp.schema_definition
+                  : registryEntry?.schema_definition || [];
 
-                schemaDefToUse.forEach((config: { variable: string; defaultValue?: string }) => {
-                  const val =
-                    overrides[config.variable] !== undefined
-                      ? overrides[config.variable]
-                      : config.defaultValue;
-                  if (config.variable && val !== undefined) {
-                    activeOverrides[config.variable] = val;
-                  }
-                });
-
-                const RegistryComponent = registryEntry?.component;
-                if (RegistryComponent) {
-                  return (
-                    <RoundedEdgePreviewWrapper
-                      roundedEdge={getRoundedEdgePercent(overrides)}
-                      styleOverrides={activeOverrides as React.CSSProperties}
-                      className="w-full flex items-center justify-center"
-                    >
-                      <RegistryComponent />
-                    </RoundedEdgePreviewWrapper>
-                  );
+              schemaDefToUse.forEach((config: { variable: string; defaultValue?: string }) => {
+                const val =
+                  overrides[config.variable] !== undefined
+                    ? overrides[config.variable]
+                    : config.defaultValue;
+                if (config.variable && val !== undefined) {
+                  activeOverrides[config.variable] = val;
                 }
+              });
 
-                const hasHtmlCss = comp.snippets?.html || comp.snippets?.css;
-                if (hasHtmlCss && comp.source_type !== "react") {
-                  return (
-                    <div className="w-[150%] h-[150%]">
-                      <LivePreviewIframe
-                        sourceType={
-                          (comp.source_type as "react" | "html_css" | "both") || "html_css"
-                        }
-                        snippets={comp.snippets || {}}
-                        schemaDefinition={comp.schema_definition}
-                        overrides={activeOverrides}
-                        className="w-full h-full border-none scale-[0.9] origin-center"
-                      />
-                    </div>
-                  );
-                }
-
+              const RegistryComponent = registryEntry?.component;
+              if (RegistryComponent) {
                 return (
-                  <div className="text-[#7D7F82] font-medium text-sm flex flex-col items-center gap-1">
-                    <span>Preview Unavailable</span>
-                    <span className="text-[10px]">Missing trusted registry renderer</span>
+                  <RoundedEdgePreviewWrapper
+                    roundedEdge={getRoundedEdgePercent(overrides)}
+                    styleOverrides={activeOverrides as React.CSSProperties}
+                    className="w-full flex items-center justify-center"
+                  >
+                    <RegistryComponent />
+                  </RoundedEdgePreviewWrapper>
+                );
+              }
+
+              const hasHtmlCss = comp.snippets?.html || comp.snippets?.css;
+              if (hasHtmlCss && comp.source_type !== "react") {
+                return (
+                  <div className="w-[150%] h-[150%]">
+                    <LivePreviewIframe
+                      sourceType={
+                        (comp.source_type as "react" | "html_css" | "both") || "html_css"
+                      }
+                      snippets={comp.snippets || {}}
+                      schemaDefinition={comp.schema_definition}
+                      overrides={activeOverrides}
+                      className="w-full h-full border-none scale-[0.9] origin-center"
+                    />
                   </div>
                 );
-              })()}
-            </ProgressiveCardPreview>
-          </div>
-        </div>
+              }
 
-        {/* Footer Area */}
-        <div className="flex items-center justify-between px-[20px] py-[12px] w-full shrink-0 relative z-10 bg-transparent h-[48px] opacity-0 group-hover:opacity-100 transition-opacity duration-200 mt-auto">
-          <div className="flex items-center gap-2 max-w-[100%]">
-            <Link
-              href={`/components/${componentSlug}`}
-              onClick={(e) => {
-                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) {
-                  e.preventDefault();
-                }
-              }}
-              className="font-sans font-medium text-[20px] leading-[1.2] text-[#454545] whitespace-nowrap truncate hover:text-black transition-colors"
-            >
-              {comp.title}
-            </Link>
-          </div>
-        </div>
+              return (
+                <div className="text-[#7D7F82] font-medium text-sm flex flex-col items-center gap-1">
+                  <span>Preview Unavailable</span>
+                  <span className="text-[10px]">Missing trusted registry renderer</span>
+                </div>
+              );
+            })()}
+          </ProgressiveCardPreview>
+        </DemoCardBody>
       </div>
     );
   };
