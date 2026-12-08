@@ -353,7 +353,19 @@ export const SalesTargetChart = dynamic(
   { loading: SkeletonLoader }
 );
 
+const MorphingShareInvite = dynamic(
+  () => import("@/components/motion-components/cards/MorphingShareInvite").then((module) => module.MorphingShareInvite),
+  { loading: SkeletonLoader },
+);
+
 export const componentRegistry: Record<string, ComponentRegistryEntry> = {
+  "morphing-share-invite": {
+    registryId: "morphing-share-invite",
+    name: "Morphing Share Invite",
+    category: "Cards",
+    component: MorphingShareInvite,
+    snippets: { html: "", css: "" },
+  },
   "plugins-menu": {
     registryId: "plugins-menu",
     name: "Plugins Menu",
