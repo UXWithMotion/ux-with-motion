@@ -51,7 +51,7 @@ export default function AdminComponentsPage() {
     setIsLoaded(false);
     setError("");
     try {
-      const data = await getAdminComponents();
+      const data = await getAdminComponents(true);
       setComponents(data || []);
     } catch (err: any) {
       setError(err.message || "Failed to load components");
@@ -68,7 +68,7 @@ export default function AdminComponentsPage() {
     if (!componentToDelete) return;
     try {
       await deleteComponent(componentToDelete.id);
-      const data = await getAdminComponents();
+      const data = await getAdminComponents(true);
       setComponents(data || []);
       setComponentToDelete(null);
     } catch (err: any) {
@@ -198,6 +198,12 @@ export default function AdminComponentsPage() {
                   const isPublish = comp.status === "published";
                   const registryEntry = componentRegistry[comp.registry_id];
                   const RegisteredComponent = registryEntry?.component;
+                  const previewSnippets = {
+                    html: comp.preview_html ?? undefined,
+                    css: comp.preview_css ?? undefined,
+                  };
+                  const hasHtmlPreview = comp.source_type !== "react" &&
+                    Boolean(previewSnippets.html?.trim() || previewSnippets.css?.trim());
 
                   const defaultOverrides = getDefaultOverrides(comp.registry_id, comp.schema_definition);
               
@@ -250,10 +256,10 @@ export default function AdminComponentsPage() {
                               <RegisteredComponent />
                             </div>
                           ) : (
-                            <div className="w-full h-[136px] pointer-events-none">
-                              <LivePreviewIframe 
-                                sourceType={comp.source_type} 
-                                snippets={comp.snippets || {}} 
+                            <div className={`w-full pointer-events-none ${hasHtmlPreview ? "h-60" : "h-[136px]"}`}>
+                              <LivePreviewIframe
+                                sourceType={comp.source_type}
+                                snippets={previewSnippets}
                                 schemaDefinition={comp.schema_definition}
                                 overrides={defaultOverrides}
                               />

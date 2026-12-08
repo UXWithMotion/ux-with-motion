@@ -21,13 +21,15 @@ export type PublicCatalogCard = {
   updated_at?: string;
 };
 
-export async function getAdminComponents() {
+export async function getAdminComponents(includePreview = false) {
   await requireAdmin();
   const supabase = createServiceRoleClient();
   
-  const { data, error } = await supabase
-    .from("components")
-    .select("id, title, description, registry_id, tags, order, type, status, source_type, schema_definition, access_tier, created_at, updated_at")
+  const fields = "id, title, description, registry_id, tags, order, type, status, source_type, schema_definition, access_tier, created_at, updated_at";
+  const previewFields = `${fields}, preview_html:snippets->>html, preview_css:snippets->>css` as const;
+  const components = supabase.from("components");
+  const query = includePreview ? components.select(previewFields) : components.select(fields);
+  const { data, error } = await query
     .order("order", { ascending: true })
     .order("created_at", { ascending: false });
 
