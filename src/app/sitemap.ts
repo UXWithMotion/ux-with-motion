@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { getPublishedComponents } from "@/lib/admin/components/queries";
 
+export const revalidate = 3600;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://www.uxwithmotion.com";
   const publicPaths = [
@@ -10,9 +12,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/design-system",
     "/pricing",
     "/contact",
-    "/components/buttons",
-    "/components/design-system",
-    "/components/micro-interactions",
   ];
   const routes = new Map<string, MetadataRoute.Sitemap[number]>();
 

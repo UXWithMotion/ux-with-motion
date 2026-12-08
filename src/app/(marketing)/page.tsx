@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import React from "react";
 import { Hero } from "@/components/landing/Hero";
 import { FeaturedComponents } from "@/components/landing/FeaturedComponents";
@@ -6,6 +7,10 @@ import { FaqSection } from "@/components/landing/FaqSection";
 // import { ComponentPickerSection } from "@/components/landing/ComponentPickerSection";
 import { PreFooterCallout } from "@/components/landing/PreFooterCallout";
 import { getPublicCatalogComponents } from "@/lib/admin/components/queries";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export default async function HomePage() {
   const allComponents = await getPublicCatalogComponents();

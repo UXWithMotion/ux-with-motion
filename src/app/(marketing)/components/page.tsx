@@ -3,36 +3,27 @@ import type { Metadata } from "next";
 import { getPublicCatalogComponents } from "@/lib/admin/components/queries";
 import { ComponentsExplorer } from "./ComponentsExplorer";
 
+const catalogTitle = "Figma UI Components with React & Next.js Code | UX With Motion";
+const catalogDescription =
+  "Browse animated buttons, toggles, inputs, and more. Try live previews, copy supported components into Figma as editable layers, and sign in for React code.";
+
 export const metadata: Metadata = {
-  title: {
-    absolute: "Next.js Animated UI Components with 1-Click Copy to Figma | UX With Motion",
-  },
-  description:
-    "Explore 30+ animated UI components and micro-interactions. Copy production-ready Next.js code or click 'Copy to Figma' to paste editable layers directly into your Figma file.",
-  keywords: [
-    "Next.js animated components",
-    "Copy to Figma UI components",
-    "motion UI library Next.js",
-    "interactive UI components Figma and Next.js",
-    "micro-interaction component library",
-    "UX With Motion",
-  ],
+  title: { absolute: catalogTitle },
+  description: catalogDescription,
   alternates: {
-    canonical: "https://www.uxwithmotion.com/components",
+    canonical: "/components",
   },
   openGraph: {
-    title: "Next.js Animated UI Components + 1-Click Copy to Figma | UX With Motion",
-    description:
-      "Bridge design and engineering: copy production-ready Next.js motion components or paste them straight into Figma in one click.",
-    url: "https://www.uxwithmotion.com/components",
+    title: catalogTitle,
+    description: catalogDescription,
+    url: "/components",
     siteName: "UX With Motion",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Next.js Animated UI Components + 1-Click Copy to Figma | UX With Motion",
-    description:
-      "Bridge design and engineering: copy production-ready Next.js motion components or paste them straight into Figma in one click.",
+    title: catalogTitle,
+    description: catalogDescription,
   },
 };
 
@@ -41,25 +32,28 @@ export default async function ComponentsPage() {
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
+    "@type": "CollectionPage",
     name: "UX With Motion Component Library",
     url: "https://www.uxwithmotion.com/components",
-    applicationCategory: "DeveloperApplication, DesignApplication",
-    operatingSystem: "Web, Next.js, Figma",
-    description:
-      "A curated library of 30+ animated UI components offering both copy-paste Next.js code for developers and a one-click Copy-to-Figma feature for UI/UX designers.",
-    featureList: [
-      "Copy-paste Next.js animated component code",
-      "One-click Copy to Figma clipboard export",
-      "30+ interactive buttons, toggles, inputs, tabs, and cards",
-    ],
+    description: metadata.description,
+    isPartOf: { "@id": "https://www.uxwithmotion.com/#website" },
+    publisher: { "@id": "https://www.uxwithmotion.com/#organization" },
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: components.map((component, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: component.title,
+        url: `https://www.uxwithmotion.com/components/${component.registry_id || component.id}`,
+      })),
+    },
   };
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <ComponentsExplorer
         initialComponents={components}

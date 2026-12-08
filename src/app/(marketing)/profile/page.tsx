@@ -4,6 +4,7 @@ import { getPublishedComponents } from "@/lib/admin/components/queries";
 import { ProfileClient } from "./ProfileClient";
 
 export const metadata = {
+  robots: { index: false, follow: true },
   title: "Profile",
   description: "User profile on uxwithmotion (UX With Motion).",
 };

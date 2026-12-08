@@ -52,6 +52,34 @@ const seoCategories: Record<
   },
 };
 
+// These components have both reviewed React source and a Copy to Figma payload.
+const componentSearchMetadata = new Map<string, { title: string; description: string }>([
+  ["motion-toggle", {
+    title: "Animated Toggle Switch for Figma & React",
+    description: "Preview a squishy animated toggle switch. Paste editable layers into Figma and sign in for the React component code.",
+  }],
+  ["smooth-time-picker", {
+    title: "Time Picker for Figma with React Code",
+    description: "Try a time picker with an animated clock dial and AM/PM controls. Copy editable layers into Figma and sign in for React code.",
+  }],
+  ["smooth-date-picker", {
+    title: "Date Picker for Figma with React Code",
+    description: "Try an animated calendar date picker with month navigation. Copy editable layers into Figma and sign in for React code.",
+  }],
+  ["smooth-otp-input", {
+    title: "OTP Input for Figma with React Code",
+    description: "Try an animated one-time passcode input. Copy the design into Figma as editable layers and sign in for React code.",
+  }],
+  ["download-button", {
+    title: "Animated Download Button for Figma & React",
+    description: "Preview a download button with progress and success states. Copy editable layers into Figma and sign in for React code.",
+  }],
+  ["expandable-search", {
+    title: "Expandable Search Bar for Figma & React",
+    description: "Preview a search button that expands into a text field. Copy editable layers into Figma and sign in for React code.",
+  }],
+]);
+
 export async function generateStaticParams() {
   try {
     const components = await getPublishedComponents();
@@ -69,16 +97,13 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const categorySeo = seoCategories[slug];
-  const comp = await getPublishedComponentBySlug(slug);
-  const registryEntry = comp?.registry_id ? componentRegistry[comp.registry_id] : undefined;
-
   if (categorySeo) {
     return {
-      title: `${categorySeo.title} | UX With Motion`,
+      title: categorySeo.title,
       description: categorySeo.desc,
       keywords: categorySeo.keywords,
       alternates: {
-        canonical: `https://www.uxwithmotion.com/components/${slug}`,
+        canonical: "/components",
       },
       openGraph: {
         title: `${categorySeo.title} | UX With Motion`,
@@ -95,18 +120,26 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
+  const comp = await getPublishedComponentBySlug(slug);
+  const registryEntry = comp?.registry_id ? componentRegistry[comp.registry_id] : undefined;
+
   if (comp) {
     const title = comp.title;
+    const searchMetadata = componentSearchMetadata.get(comp.registry_id || "");
     const description =
+      searchMetadata?.description ||
       registryEntry?.seo?.metaDescription ||
       comp.description ||
       `Explore the ${title} UI component. Preview its live interactive design and copy-paste code for React, Framer Motion, and Tailwind CSS.`;
 
     const canonicalUrl = `https://www.uxwithmotion.com/components/${comp.registry_id || comp.id}`;
-    const pageTitle = registryEntry?.seo?.seoTitle || `${title} — Animated UI Component | UX With Motion`;
+    const seoTitle = searchMetadata?.title || registryEntry?.seo?.seoTitle || `${title} — Animated UI Component`;
+    const pageTitle = seoTitle.endsWith(" | UX With Motion")
+      ? seoTitle
+      : `${seoTitle} | UX With Motion`;
 
     return {
-      title: pageTitle,
+      title: { absolute: pageTitle },
       description,
       keywords: [
         title.toLowerCase(),
@@ -135,13 +168,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  return {
-    title: `${slug.replace(/-/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())} — Animated UI Component | UX With Motion`,
-    description: `Copy-paste the ${slug.replace(/-/g, " ")} animated component for React and Tailwind CSS by UX With Motion.`,
-    alternates: {
-      canonical: `https://www.uxwithmotion.com/components/${slug}`,
-    },
-  };
+  notFound();
 }
 
 export default async function ComponentSlugPage({ params }: Props) {
@@ -176,8 +203,8 @@ export default async function ComponentSlugPage({ params }: Props) {
         description:
           comp?.description ||
           `Interactive ${comp?.title} component by UX With Motion`,
-        codeRepository: `https://www.uxwithmotion.com/components/${comp?.registry_id || comp?.id}`,
-        programmingLanguage: "React, Tailwind CSS, Framer Motion",
+        url: `https://www.uxwithmotion.com/components/${comp?.registry_id || comp?.id}`,
+        isPartOf: { "@id": "https://www.uxwithmotion.com/#website" },
         author: {
           "@type": "Organization",
           name: "UX With Motion",
@@ -189,7 +216,7 @@ export default async function ComponentSlugPage({ params }: Props) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
 
       {/* Semantic accessible header for search engines & assistive tech */}

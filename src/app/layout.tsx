@@ -27,14 +27,17 @@ const gcGudlak = localFont({
   ],
 });
 
+const siteTitle = "UX With Motion — Animated Figma Components with React Code";
+const siteDescription =
+  "Explore animated UI components for Figma, React, and Next.js. Try live previews, use Copy to Figma for editable layers, and sign in to access component code.";
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.uxwithmotion.com"),
   title: {
-    default: "UX With Motion (uxwithmotion) — Animated UI Components for Figma & React",
+    default: siteTitle,
     template: "%s | UX With Motion",
   },
-  description:
-    "Explore 50+ copy-paste animated UI components, interactive buttons, badges, and design system micro-interactions built for Figma, React, Next.js, and Tailwind CSS.",
+  description: siteDescription,
   keywords: [
     "ux with motion",
     "uxwithmotion",
@@ -52,17 +55,13 @@ export const metadata: Metadata = {
   authors: [{ name: "Sahil Pandavadara", url: "https://x.com/gfxwithsahil" }],
   creator: "Sahil Pandavadara",
   publisher: "UX With Motion",
-  alternates: {
-    canonical: "/",
-  },
   openGraph: {
     type: "website",
     locale: "en_US",
     url: "https://www.uxwithmotion.com",
     siteName: "UX With Motion",
-    title: "UX With Motion — 50+ Animated UI Components for Figma & React",
-    description:
-      "Copy-paste interactive buttons, badges, and design system micro-interactions for Figma and React.",
+    title: siteTitle,
+    description: siteDescription,
     images: [
       {
         url: "/og-image.png",
@@ -74,9 +73,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "UX With Motion — Animated UI Components for Figma & React",
-    description:
-      "Explore 50+ animated UI components. Copy-paste interactive buttons, badges, and micro-interactions for Figma and React.",
+    title: siteTitle,
+    description: siteDescription,
     creator: "@gfxwithsahil",
     images: ["/og-image.png"],
   },
@@ -120,9 +118,8 @@ const jsonLd = {
       "@id": "https://www.uxwithmotion.com/#website",
       "url": "https://www.uxwithmotion.com",
       "name": "UX With Motion",
-      "alternateName": ["uxwithmotion", "UXWithMotion", "UX With Motion UI"],
-      "description":
-        "50+ Animated UI Components and Design System Micro-Interactions for Figma and React.",
+      "alternateName": "uxwithmotion",
+      "description": siteDescription,
       "publisher": {
         "@id": "https://www.uxwithmotion.com/#organization",
       },
